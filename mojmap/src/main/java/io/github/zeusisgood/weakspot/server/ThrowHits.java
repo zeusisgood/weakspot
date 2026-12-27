@@ -26,8 +26,6 @@ public final class ThrowHits {
     }
 
     static void forget(Player player, HitGate.Leave leave) {
-        if (leave != HitGate.Leave.RESPAWN) {
-            ThrowCharge.CHARGES.clear(player);
-        }
+        ThrowCharge.CHARGES.clear(player);
     }
 }
