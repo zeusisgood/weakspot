@@ -1,8 +1,7 @@
 package io.github.zeusisgood.weakspot;
 
-import java.util.Collections;
+import com.google.common.collect.MapMaker;
 import java.util.Map;
-import java.util.WeakHashMap;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -42,7 +41,7 @@ public final class ThrowCharge {
     /** 上限なし（ヒットで溜めるときは max に 0 を渡す）。 */
     public static final HeldCharge CHARGES = new HeldCharge(ThrowCharge::isThrowable);
 
-    private static final Map<LivingEntity, Thrown> THROWN = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<LivingEntity, Thrown> THROWN = new MapMaker().weakKeys().makeMap();
 
     private ThrowCharge() {
     }

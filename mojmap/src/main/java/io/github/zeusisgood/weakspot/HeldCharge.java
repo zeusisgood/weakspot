@@ -1,8 +1,7 @@
 package io.github.zeusisgood.weakspot;
 
-import java.util.Collections;
+import com.google.common.collect.MapMaker;
 import java.util.Map;
-import java.util.WeakHashMap;
 import java.util.function.Predicate;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -10,7 +9,8 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * 溜めは持ち替える（選んでいるスロットが変わる、メインハンドの物の種類が変わる）まで残る。
- * シングルプレイではクライアントとサーバーのプレイヤーが別のオブジェクトなので、同じ表で別々に持てる。
+ * 表は同じオブジェクトか（==）で比べるので、シングルプレイでもクライアントとサーバーのプレイヤーを別々に持て、
+ * リスポーンで作り直されたプレイヤーには引き継がない（Entity.equals は entity id を比べ、どちらも同じ id になる）。
  */
 public final class HeldCharge {
 
@@ -21,7 +21,7 @@ public final class HeldCharge {
     }
 
     private final Predicate<ItemStack> accepts;
-    private final Map<Player, Charge> charges = Collections.synchronizedMap(new WeakHashMap<>());
+    private final Map<Player, Charge> charges = new MapMaker().weakKeys().makeMap();
 
     /** accepts は、溜められる物か。 */
     public HeldCharge(Predicate<ItemStack> accepts) {

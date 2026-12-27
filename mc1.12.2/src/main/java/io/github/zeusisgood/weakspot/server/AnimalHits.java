@@ -1,5 +1,6 @@
 package io.github.zeusisgood.weakspot.server;
 
+import com.google.common.collect.MapMaker;
 import io.github.zeusisgood.weakspot.common.HitKind;
 import io.github.zeusisgood.weakspot.AnimalTargets;
 import io.github.zeusisgood.weakspot.WeakSpotMod;
@@ -9,7 +10,6 @@ import io.github.zeusisgood.weakspot.config.SyncedSettings;
 import io.github.zeusisgood.weakspot.config.WeakSpotConfig;
 import io.github.zeusisgood.weakspot.network.StateMessage;
 import java.util.Map;
-import java.util.WeakHashMap;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityAgeable;
 import net.minecraft.entity.passive.EntityChicken;
@@ -22,8 +22,8 @@ import net.minecraft.util.math.BlockPos;
 public final class AnimalHits {
 
     /** メモリだけ（動物がいなくなれば消える）。 */
-    private static final Map<Entity, AnimalTimers.HitCounter> WOOL_HITS = new WeakHashMap<>();
-    private static final Map<Entity, AnimalTimers.HitCounter> TRADE_HITS = new WeakHashMap<>();
+    private static final Map<Entity, AnimalTimers.HitCounter> WOOL_HITS = new MapMaker().weakKeys().makeMap();
+    private static final Map<Entity, AnimalTimers.HitCounter> TRADE_HITS = new MapMaker().weakKeys().makeMap();
 
     private AnimalHits() {
     }
