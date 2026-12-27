@@ -94,7 +94,7 @@ doc/ CHANGELOG.md README*.md LICENSE update.json   全部の版で共通
 3. `CHANGELOG.md` の一番上に新しい版の節を足す（マイナーなら、旧マイナーとは接続できないことを書く）。
 4. README の「最近の更新」（新しい 3 件。一番古いものを消す）を直す。`README.en.md` の「Recent updates」も同じ 3 件にし、各版は英語のお知らせ（6.）の 1 行をそのまま使う。README のダウンロードは配布サイトへのリンクだけなので、版ごとには直さない。
 5. 遊び方が変わったら `doc/play.md` と、ガイドの本（`lang/en_us.json` / `lang/ja_jp.json` の `weakspot.guide.*`。1 ページは 14 行まで）を直す。操作が変わったら `README.en.md` の操作の表も（種類の説明は `doc/store/description.md` にだけ書く）。
-6. 更新のお知らせの要約 `weakspot.news.<版>` を `lang/ja_jp.json` と `lang/en_us.json` に 1 行足す（日本語で 40 字くらいまで）。
+6. 更新のお知らせの要約 `weakspot.news.<版>` を `lang/ja_jp.json` と `lang/en_us.json` に 1 行足す（日本語で 40 字くらいまで）。残すのは今のマイナーの分だけで、マイナーを上げるときは前のマイナーの `weakspot.news.<版>` を消す（ゲームは今の版のキーしか引かない。配布サイトの更新内容も、今出す版の 1 行だけを使う）。
 7. 直下の `update.json` の `promos` の 6 つ（`<Minecraft の版>-latest` / `-recommended`）を新しい版にし、`"1.12.2"`・`"1.20.1"`・`"1.21.1"` の全部の節に英語のお知らせの 1 行を足す（`main` に入った時点で、古い版の人に通知が出始める）。
 8. 種類・操作・導入の条件・主な機能が変わったら、配布サイトの説明文 `doc/store/description.md` を直す（下の「配布サイト」）。
 9. コミットは「Add the draft spec for X.Y.Z」→ レビューの直し（0 個以上）→ 機能のコミット（1 つ以上）→ バージョン・README・CHANGELOG.md・doc・CLAUDE.md をまとめた「Release X.Y.Z: 〜」。

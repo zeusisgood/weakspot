@@ -17,8 +17,7 @@
   - 専用サーバーや他人の LAN に接続中は、自分の Mods メニューで変更したサーバー項目は使われません（設定画面にもその旨が表示されます）。
 - 設定画面は、種類・用途のまとめ（下の見出しの順）で表示されます。サーバーの値が優先される項目は、説明の先頭に「マルチプレイ時、サーバー側設定が優先されます。」と表示されます。説明の最後の行は、ファイルのキーです。
 - ファイルの中は 2 段のカテゴリです（上の段が `server`／`client`、その下が種類・用途）。下の表の「ファイルのキー」が `server.` で始まる項目がサーバー、`client.` で始まる項目がクライアントです。ファイルでは、1.12.2 版は `server { mining { D:boostMultiplier=4.0 } }`、1.20.1・1.21.1 版は `[server.mining]` の下の `boostMultiplier = 4.0` の形です。エディタの検索（vi なら `/boostMultiplier`）で探せます。
-- `general.configVersion`（設定ファイルの移行の目印。1.12.2 版のみ）と `client.updates.lastSeenVersion`（最後に見た更新のお知らせの版）は、Mod が書き換える項目なので、設定画面には表示されません。
-  - カテゴリ分けの前（1.9.x まで）の `weakspot.cfg` は、初回起動時に自動で新しい形へ移行されます（書き換えていた値はそのまま）。スクリプトなどで `general` の項目を書き換えている場合は、キーの直しが必要です。
+- `client.updates.lastSeenVersion`（最後に見た更新のお知らせの版）は、Mod が書き換える項目なので、設定画面には表示されません。
 - **クライアント**の項目は、各自の設定として保存されます（ヒット音、他プレイヤーのマークの表示、コンボ表示、弱点の移動演出、各種バー・ゲージ、自分の弱点の種類別のオン／オフ・色・形など）。接続中も自分の値が使われます。
 
 ## 共通
@@ -61,7 +60,7 @@
 | ほかの人のマーク | `client.markers.otherMarkerEnabled` | true | 他プレイヤーの弱点マークを表示するか |
 | ほかの人のマークの色 | `client.markers.otherMarkerColor` | #3FA9FF | 他プレイヤーの弱点マークの色（#RRGGBB）。読めない値の場合は水色 |
 | ほかの人のマークの濃さ | `client.markers.otherMarkerAlpha` | 0.6 | 他プレイヤーの弱点マークの濃さ（自分のマークの濃さに乗算。1 で同じ） |
-| ほかの人のマークの形 | `client.markers.otherMarkerShape` | RING | 他プレイヤーの弱点マークの形。`CIRCLE`（円）、`RING`（輪）、`DIAMOND`（ひし形）、`SQUARE`（四角）から選択。自分の弱点の形は `myMarkerShapes` |
+| ほかの人のマークの形 | `client.markers.otherMarkerShape` | RING | 他プレイヤーの弱点マークの形。`CIRCLE`（円）、`RING`（輪）、`DIAMOND`（ひし形）、`SQUARE`（四角）、`STAR`（星。的当ての銅で解放。届いていないワールドでは輪）から選択。自分の弱点の形は `myMarkerShapes` |
 | マークを共有する範囲 | `server.general.markerShareRange` | 16 | 他プレイヤーの弱点マークが見える範囲（ブロック）。0 で非表示 |
 | マークの送信の間隔 | `server.general.markerSendMinIntervalTicks` | 2 | 弱点マークの状態を送信する最小間隔（tick）。通信量を抑える |
 
@@ -145,7 +144,7 @@
 | 加速の粒子を出す | `server.machine.machineBoostParticles` | true | 加速中の機械の周囲に、速度に応じた色の粒子を出すか（近くのプレイヤーに表示。各自の `machineParticlesVisible` がオフの人には送信しない）。**サーバー専用** |
 | 加速が続く時間 | `server.machine.machineBoostDurationTicks` | 6 | 機械の加速の持続時間（tick）。複数プレイヤーが同じ機械を加速しても効果は重複しない |
 | ヒットの最小間隔 | `server.machine.machineMinHitIntervalTicks` | 6 | 機械ヒットの最小受付間隔（tick） |
-| 対象外のブロック | `server.machine.excludedBlocks` | 宝箱、トラップチェスト、エンダーチェスト、エンチャントテーブル、ビーコン、シュルカーボックス（16 色） | 機械の加速の対象外とするブロックの登録名 |
+| 対象外のブロック | `server.machine.excludedBlocks` | 宝箱、トラップチェスト、エンダーチェスト、エンチャントテーブル、ビーコン、シュルカーボックス（全色）、試練のスポナー・宝物庫（1.21.1 版） | 機械の加速の対象外とするブロックの登録名 |
 | 機械のバー | `client.hud.machineBarEnabled` | true | かまど・醸造台・スポナーを叩いている間、上に進行度（黄）と燃料（橙）のバーを表示するか |
 | 粒子を表示 | `client.hud.machineParticlesVisible` | true | 加速中の機械の周囲の色の粒子を、自分の画面に表示するか（自分の機械・他人の機械とも） |
 
@@ -308,7 +307,7 @@
 
 ## 他プレイヤーのマークの形
 
-他プレイヤーの弱点マークは、初期値では中抜きの**輪**です（自分の塗りつぶしの円と区別しやすくするため）。設定 `otherMarkerShape` で、円・ひし形・四角に変更できます。
+他プレイヤーの弱点マークは、初期値では中抜きの**輪**です（自分の塗りつぶしの円と区別しやすくするため）。設定 `otherMarkerShape` で、円・ひし形・四角（的当ての銅を解放すると星も）に変更できます。
 
 ## 管理コマンド（サーバー）
 

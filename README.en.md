@@ -24,7 +24,7 @@ Supported versions (Minecraft Java Edition):
 
 Pick the file for your Minecraft version on the download page.
 
-For multiplayer, install it on the server **and** on every player's client, all on the same mod version (for example 1.13.x) and the same Minecraft version. In single player, only your client needs it.
+For multiplayer, install it on the server **and** on every player's client, all on the same mod version (for example 1.14.x) and the same Minecraft version. In single player, only your client needs it.
 
 ## Controls
 
@@ -42,6 +42,10 @@ There are 19 kinds: mining, growth, harvest, machine, animal, fishing, bow, mele
 
 ## Recent updates
 
+### 1.14.0
+
+- Fixed charges not working in single player; other fixes
+
 ### 1.13.8
 
 - Server-side fixes and internal cleanup
@@ -49,10 +53,6 @@ There are 19 kinds: mining, growth, harvest, machine, animal, fishing, bow, mele
 ### 1.13.7
 
 - Numbers always use a dot as the decimal point; small fixes
-
-### 1.13.6
-
-- Internal cleanup (no gameplay changes)
 
 ## More
 

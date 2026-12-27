@@ -497,7 +497,7 @@
   "weakspot.kind.fall": "Fall",
   "weakspot.client.hud.meleechargebarenabled": "Charge gauge",
   "weakspot.client.hud.meleechargebarenabled.tooltip": "Show the melee charge gauge (silver) below the crosshair.\nFile: client.hud.meleeChargeBarEnabled",
-  "weakspot.news.1.13.8": "Server-side fixes and internal cleanup",
+  "weakspot.news.1.14.0": "Fixed charges not working in single player; other fixes",
   "weakspot.breed.line": "Breeding: %s",
   "weakspot.breed.separator": " / ",
   "weakspot.breed.ready": "Ready to breed (it starts after a short wait)",

@@ -9,7 +9,7 @@
 
 - 想定する規模: 1 つのサーバーに**数百人**まで（ユーザーの判断。1.13.8）。プレイヤーごと・ヒットごとの処理は、この人数で tick の時間に響かない作りにする。数千人の規模は、プロキシで多数のサーバーに分ける形になり（Forge・NeoForge の 1 つのサーバーで数千人は現実的でない）、この Mod の記憶はサーバーごとなので、この前提に含まれる。
 
-- ディレクトリ: `common/`（リポジトリ直下）は Minecraft に依存しない純粋な計算で、各版のビルドがソースで読む（Gradle 4.9 と移植先の Gradle 8 は 1 つのマルチプロジェクトにできないため）。翻訳の正本は `lang/*.json`（改行はバニラと同じく JSON の `\n`）、1.12.2 のビルドは `mc1.12.2/`（`.lang` は `generateLang` が作る。1 行 1 キーなので値の改行は `\` と `n` の 2 文字にし、Forge の設定画面が説明を読むときに改行へ戻す。`キー.name` もあるキーは書き出さない: 1.12.2 のアイテム名は内部名を翻訳した結果に `.name` を付けて引くので、新しい版用の内部名のキーがあると「弱点の的.name」になる）、1.20.1・1.21.1 のビルドは `mc1.20.1/`・`mc1.21.1/`（json をそのまま使う）。`mojmap/`（リポジトリ直下）は 1.20.1・1.21.1 で同じ中身のコードとテストで、両方のビルドがソースで読む（どちらも Mojang の名前で書くので、同じ物をそのまま使える。下の「mojmap/ の約束」）。以下のパッケージ名は `io.github.zeusisgood.weakspot` からの相対。クラスの名前と分け方はどの版でも同じにしてある（読み比べやすくするため）。版で違う所は、下の「1.20.1 版・1.21.1 版」にまとめる。
+- ディレクトリ: `common/`（リポジトリ直下）は Minecraft に依存しない純粋な計算で、各版のビルドがソースで読む（Gradle 4.9 と移植先の Gradle 8 は 1 つのマルチプロジェクトにできないため）。翻訳の正本は `lang/*.json`（改行はバニラと同じく JSON の `\n`。ただしアイテムの説明（ロア）は改行で分かれない（Mojang のバグ MC-269003）ので、ロアに使うときは 1 行ずつ足す）、1.12.2 のビルドは `mc1.12.2/`（`.lang` は `generateLang` が作る。1 行 1 キーなので値の改行は `\` と `n` の 2 文字にし、Forge の設定画面が説明を読むときに改行へ戻す。`キー.name` もあるキーは書き出さない: 1.12.2 のアイテム名は内部名を翻訳した結果に `.name` を付けて引くので、新しい版用の内部名のキーがあると「弱点の的.name」になる）、1.20.1・1.21.1 のビルドは `mc1.20.1/`・`mc1.21.1/`（json をそのまま使う）。`mojmap/`（リポジトリ直下）は 1.20.1・1.21.1 で同じ中身のコードとテストで、両方のビルドがソースで読む（どちらも Mojang の名前で書くので、同じ物をそのまま使える。下の「mojmap/ の約束」）。以下のパッケージ名は `io.github.zeusisgood.weakspot` からの相対。クラスの名前と分け方はどの版でも同じにしてある（読み比べやすくするため）。版で違う所は、下の「1.20.1 版・1.21.1 版」にまとめる。
 - `common/`: Minecraft に依存しない純粋な計算。クライアントの部品でも Minecraft のクラスを使わないもの（`TimedBoost`・`QueryThrottle`）と、設定の値の型・表（`HitSound`・`ComboPosition`・`SettingGroups`）もここ。テストは各版のビルドで流す（同じテストが 3 回流れるのは、3 つの JDK で通ることの確認になるので、そのままにする）。設定の一覧の正本 `common/settings.txt`（「`ServerConfig.Mining.boostMultiplier`」の形）は、1.12.2 と `mojmap/` の `config/SettingNamesTest`（同じ中身。`mojmap/` の分は 1.20.1・1.21.1 の両方のビルドで流れる）が、自分の版の `ServerConfig`・`ClientConfig` と集合として一致するかを確かめる。翻訳の確かめは 1.12.2 の `LangFilesTest` だけなので、名前が揃っていれば 3 つの版の分を見たことになる（1.20.1・1.21.1 の設定のクラスはローダーに依存しないので、Minecraft なしで流せる）。設定を足す・消すときは、正本も直す。
 - パッケージの直下（両側）: クライアントとサーバーが同じ条件（同期した設定）で判定するもの。対象の判定 `RightClickTargets`（成長・機械・収穫）・`AnimalTargets`・`VehicleTargets`・`MeleeTargets`、手 `HeldItems`、プレイヤー `PlayerRules`、使用時間と溜め `UseTimeCut`（`BowDraw`・`EatDraw`）・`HeldCharge`（`MeleeCharge`・`ThrowCharge`）、落下の見込み `FallDamage`、ガイドの本 `GuideBook`、的 `ItemTarget`、非公開のメンバー `Reflect`。
 - `mojmap/` の約束: Minecraft のクラスを使ってよい（`common/` との違い）が、1.20.1（Forge・JDK 17）と 1.21.1（NeoForge・JDK 21）のどちらでもそのままビルドが通るものだけを置く（Java の書き方は 17 まで）。版ごとに違いが要るようになったら、そのファイルを両方の版のディレクトリに戻してそれぞれ直す（`mojmap/` の中で版を分ける仕組みは作らない）。名前で探すリフレクションを置くときは、SRG 名と Mojang の名前の両方を見る（1.20.1 は動いているとき SRG 名）。機能を足す・直すときは、まず `mojmap/` にあるかを見る（あれば 1 回の変更で 2 版に効く）。1.12.2 は名前も API も違うので、いつも自分のディレクトリ。
@@ -74,24 +74,25 @@
 - 一時オフ（`ToggleKeyHandler`。HOME キー。J は JourneyMap と重なるため）: まとめて止めるのは `ClientWeakSpotHandler.stopOwnWeakSpots`。サーバーにも `SwitchMessage` で伝え、`ServerSwitches` が右クリックの抑止・ヒット・ブースト・マークの転送を止める。
 - 他のプレイヤー: マークは `OtherMarkers` → `MarkerRelay`（サーバーは検証せずに転送する）、音は `OtherHitMessage`、頭の上のコンボは `OtherCombos`、節目の知らせの非表示は `OthersMilestoneFilter`。
 - 統計画面（K キー）: `StatsScreen` と各タブ（`StatsTab`・`SoundTab`・`KindsTab`・`TargetTab`。土台 `StatsScreenTab`）。設定画面は `WeakSpotGuiFactory` が `common/SettingGroups` のまとめで組む（ファイルのカテゴリではなく、種類・用途で）。
-- 更新のお知らせ `UpdateNotes`（`weakspot.news.<版>`）と、新しい版の通知 `UpdateCheckNotice`（Forge の `updateJSON`。`main` の `update.json`）。`/weakspot bug` は `BugCommand`・`common/BugReport`（`ClientCommandHandler` で受ける。サーバーの `/weakspot` は OP 権限が要り、ソロでチートがオフだと打てないため。古い Java は Windows 10・11 を「Windows 8.1」と答えるので注記する）。リンクは `OPEN_URL` ではなく `RUN_COMMAND` の `/weakspot bug open` で、URL を作り直して直接開く（バニラの確認画面は URL を全文表示し、長いとボタンが画面の外に出る。URL はチャットの長さの上限に当たるので引数で渡さない）。Mod の一覧は URL に入れず、クリップボードから貼ってもらう（URL の長さを Mod の数に依らず一定にするため。GitHub にログインしていないと、戻り先としてもう一度符号化されて伸びる）。Windows・macOS 以外では、バニラの開き方（失敗に気付けず、xdg-open の出力の受け口をすぐ閉じる）を使わず、`LinuxBrowser` が `BugReport.openCommands` を順に別のスレッドで試す（3 秒で終わらなければ開けたとみなす）。クリック後には、ゲームの後ろで開いて気付かない場合に備え、雛形だけの短いリンク `BugReport.PLAIN_FORM_URL` をいつも出す。
-- 版の違い: 接続できるのは同じマイナー同士（1.12.2 は `acceptableRemoteVersions`、1.20.1・1.21.1 は `Network.PROTOCOL`）。サーバーとクライアントの両方が要る機能、サーバーから送る文の新しい翻訳キー、メッセージの種類や送り先の追加はマイナーで足すので、同じマイナーの中で版を確かめて機能を切り替える仕組みは持たない。パッチの違いは `server/VersionCheck` が知らせるだけ（ログインの少しあと、本人とオペレーターに。比べ方は `common/ModVersions`）。クライアントの版は、1.12.2 は Forge が接続のときに受け取った Mod の一覧から、1.20.1・1.21.1 は接続直後にクライアントが送る `HelloMessage` から、`VersionCheck` が覚える。サーバーの版は `SyncedSettings.serverVersion` で届き、`/weakspot bug` の環境の欄に書く。
+- 更新のお知らせ `UpdateNotes`（`weakspot.news.<版>`）と、新しい版の通知 `UpdateCheckNotice`（Forge の `updateJSON`。`main` の `update.json`）。`/weakspot bug` は `BugCommand`・`common/BugReport`（`ClientCommandHandler` で受ける。サーバーの `/weakspot` は OP 権限が要り、ソロでチートがオフだと打てないため。古い Java は Windows 10・11 を「Windows 8.1」と答えるので注記する）。リンクは `OPEN_URL` ではなく `RUN_COMMAND` の `/weakspot bug open` で、URL を作り直して直接開く（バニラの確認画面は URL を全文表示し、長いとボタンが画面の外に出る。URL はチャットの長さの上限に当たるので引数で渡さない）。この開き方はバニラの「チャットのリンク」「リンクを開く前に確認」の設定を通らないが、行き先は固定の GitHub なので、そのままにする。Mod の一覧は URL に入れず、クリップボードから貼ってもらう（URL の長さを Mod の数に依らず一定にするため。GitHub にログインしていないと、戻り先としてもう一度符号化されて伸びる）。Windows・macOS 以外では、バニラの開き方（失敗に気付けず、xdg-open の出力の受け口をすぐ閉じる）を使わず、`LinuxBrowser` が `BugReport.openCommands` を順に別のスレッドで試す（3 秒で終わらなければ開けたとみなす）。クリック後には、ゲームの後ろで開いて気付かない場合に備え、雛形だけの短いリンク `BugReport.PLAIN_FORM_URL` をいつも出す。
+- 版の違い: 接続できるのは同じマイナー同士（1.12.2 は `acceptableRemoteVersions`、1.20.1・1.21.1 は `Network.PROTOCOL`）。サーバーとクライアントの両方が要る機能、サーバーから送る文の新しい翻訳キー、メッセージの種類や送り先の追加はマイナーで足すので、同じマイナーの中で版を確かめて機能を切り替える仕組みは持たない。パッチの違いは知らせない（クライアントが申告する版の文字列は確かめようがないため。新しい版は、クライアントの更新の知らせ `UpdateCheckNotice` で分かる）。サーバーの版は `SyncedSettings.serverVersion` で届き、`/weakspot bug` の環境の欄に書く。
 
 ### 的当て・記録・知らせ（サーバー）
 
 - 的当て: `ItemTarget`・`server/TargetRounds`・`client/TargetPlay`・`common/TargetRules`。ラウンドの時間はサーバーの tick で数える。弱点の大きさの設定 `spotSize` は掛けない（記録を公平にするため）。的の位置はクライアントが、始めたときの向きからのずれで持つ。記録は `MiningStats` の `targetBest`・`targetRounds`（「統計をリセット」では消さない。ご褒美の解放が消えるため）。ご褒美の段階は、自己ベストと取った進捗の高いほう（`TargetRules.Tier.unlocked`。しきい値を上げる前に取った段階を残すため）。
-- 統計: `ServerStats`（累計はプレイヤーの永続データ `PlayerPersisted` の `weakspot`、「今回」はメモリ）、`common/MiningStats`（保存の形の正本は `save` / `load`。NBT を `MiningStats.Store` に包んで渡すのは、1.12.2 は `ServerStats`、1.20.1・1.21.1 は `mojmap/` の `server/StatsNbt`（NBT の API の形が同じ版で共有する。置き場所＝どのタグに入れるかは版ごとの `ServerStats`）。キーは `saveKey`、近接は古いキー `critHits` も読む。キーの名前と型を変えると古いワールドが読めなくなる）。節目は `MiningRewards`・`common/Milestones`。進捗は `WeakSpotAdvancements`（条件はどれも `minecraft:impossible` で、サーバーが与える。ログインで累計から判定し直す）。順位は `Leaderboard`（ワールドの保存データ `data/weakspot_leaderboard.dat`。同じ数は名前の順）。
+- 統計: `ServerStats`（累計はプレイヤーの永続データ `PlayerPersisted` の `weakspot`、「今回」はメモリ）、`common/MiningStats`（保存の形の正本は `save` / `load`。NBT を `MiningStats.Store` に包んで渡すのは、1.12.2 は `ServerStats`、1.20.1・1.21.1 は `mojmap/` の `server/StatsNbt`（NBT の API の形が同じ版で共有する。置き場所＝どのタグに入れるかは版ごとの `ServerStats`）。キーは `saveKey`。キーの名前と型を変えると古いワールドが読めなくなる）。節目は `MiningRewards`・`common/Milestones`。進捗は `WeakSpotAdvancements`（条件はどれも `minecraft:impossible` で、サーバーが与える。ログインで累計から判定し直す）。順位は `Leaderboard`（ワールドの保存データ `data/weakspot_leaderboard.dat`。同じ数は名前の順）。
 - 配る物: `GuideBookGiver`（ガイドの本・的・ようこその案内。永続データの `guideGiven`・`targetsGiven`・`targetGiftVersion`（ない人は 1.11.0 とみなす））。
 - ほかのプレイヤーへの知らせ: 節目・コンボの段階・的当ての 1 位（`MiningRewards.broadcast*`・`TargetRounds`）。
 - サーバーからの文: 翻訳キーで送り、クライアントが自分の言語で文にする（新しいキーはマイナーで足すので、相手のクライアントは必ずキーを持っている）。翻訳の値は `%s`／`%1$s` の形だけ（クライアントの翻訳がこの形しか扱えない。`LangFilesTest` が確かめる）。
-- コマンド: `WeakSpotCommand`（`stats` / `reset` は権限 2、`top` はだれでも、`reload` は `WeakSpotConfig.reloadFromFile`）。
+- コマンド: `WeakSpotCommand`（`stats` / `reset` は権限 2、`top` はだれでも、`reload` は `WeakSpotConfig.reloadFromFile`）。`reset`・`reload` の結果は、バニラの管理コマンドと同じくほかのオペレーターにも知らせる。1.12.2 は `checkPermission` をいつも通し（既定の判定は、必要なレベルが 0 でも非 OP を弾く）、OP かは `execute` で確かめる。
 
 ### 共通の部品
 
 `mc1.12.2/src/test/.../compat/WireCompatTest` が、統計・設定の送る中身と保存のキーがパッチの間に 1 バイトも変わらないことを確かめる（通信・保存の形を変えるマイナーでは、期待値を作り直す）。
 
-- ヒットの受け付け: `server/HitHandlers`（種類 → 処理の表。`HitHandlersTest` が全種類の登録を確かめる）→ `server/HitGate`（`allowed` / `ready` / `mark` / `take` / `accept`。間隔は `common/HitBudget`。受け付けたあとの統計・節目・コンボ・ほかの人への音は `accept` にまとめる）。
+- ヒットの受け付け: `server/HitHandlers`（種類 → 処理の表。`HitHandlersTest` が全種類の登録を確かめる）→ `server/HitGate`（`allowed` / `ready` / `mark` / `take` / `accept`、クライアントからの要求の頻度は `request`。間隔は `common/HitBudget`。受け付けたあとの統計・節目・コンボ・ほかの人への音は `accept` にまとめる）。
 - クライアントから来た座標・生き物: `server/Reach`（`block` は読み込み済みか → 届く距離の属性 + 16、`entity` は属性 + 16。版ごとに API が違うので 3 つの版それぞれにある）。座標を読む入口（採掘の掘り始め・採掘のヒット・右クリック・機械の問い合わせ）と動物のヒット・問い合わせは、どれもこれを通してから読む。理由は「クライアントを信じる範囲」。
+- 生き物をキーにした表: Guava の `new MapMaker().weakKeys().makeMap()`（同じオブジェクトかで比べ、弱いキーで持つ）。`WeakHashMap` は `Entity.equals`（entity id の比較）で比べるので、シングルプレイ・LAN のホストでは、クライアント側とサーバー側のプレイヤーが同じエントリを共有してしまう（溜めのように両側で同じ表を使うもの）。リスポーンで作り直されたプレイヤーも同じ id なので、古いエントリを引き継いでしまう。`resources/EntityMapsTest` が main のソースの `WeakHashMap` を見つける。
 - 後片付け: `HitGate.forgetAll`（ログアウト・リスポーン・ディメンション移動。プレイヤーごとの記憶を持つクラスはここに並ぶ）。
 - 種類の表: `HitKind`（初期の色・コンボの掛け数を使うか）、`SyncedSettings.enabled(kind)` / `minHitInterval(kind)`（フィールドの名前の規則 `<key>WeakSpotEnabled` / `<key>MinHitIntervalTicks` で表を作る）、`SyncedSettings.server()`（サーバーの自分の設定。`fromConfig()` はリフレクションで約 80 項目を集めるので、ヒットのたびに呼ばない）。
 - コンボ: `common/ComboFactor`（掛け数）、`ServerStats.countStreak`、本人のコンボの直し `server/ComboRelay.checkOwn`・`common/ComboSync`。
@@ -116,7 +117,6 @@
 | 11 | `OtherComboMessage` | S→C | 頭の上のコンボと、本人のコンボの直し |
 | 12 / 13 | `TargetMessage` / `TargetActionMessage` | S→C / C→S | 的当て |
 | 14 | `OtherTargetMessage` | S→C | 近くのプレイヤーの的当てのヒット数 |
-| -（1.20.1・1.21.1 版のみ） | `HelloMessage` | C→S | 接続直後に自分の Mod の版（Forge 47・NeoForge は相手の Mod の版を教えてくれないため。`VersionCheck` が使う） |
 
 ## クライアントを信じる範囲
 
@@ -127,7 +127,7 @@
 - **的当て**: 当てた・✕ もクライアントの申告なので、ハズレを無視して記録・順位・告知を荒らせる。対策（弱点の位置をサーバーが決めて向きを確かめる。[roadmap.md](roadmap.md) の案 A）は、公開サーバーで遊ぶ予定が出るまで保留。
 - **座標と届く距離**: 読み込まれていない座標を読むと、サーバーはチャンクを同期で読み込み、無ければ生成する。なので、クライアントから来た座標は、ブロックを読む前に読み込み済みかを確かめる（`server/Reach`）。採掘の掘り始めのイベント（`LeftClickBlock`）は、Forge 1.20.1・NeoForge 1.21.1 ではバニラの距離の確認より前に来るので、ここでも確かめる（1.12.2 は Forge が距離を確かめてから出す）。距離は届く距離の属性 + 16 ブロックで、大きく外れていないかを見るだけ（守りは読み込みの確認が受け持つ。属性で範囲を伸ばす Mod にはそのまま付いていき、属性を使わない Mod も 16 ブロックまでは受け付ける）。ブロックでは遠くに当てても得はない（採掘のヒットは掘っているブロックと同じ座標でしか確定せず、右クリックの系統はバニラが受け付けた右クリックの座標と同じでないと通らない）。動物のヒットと問い合わせはバニラの操作に結び付いていないので、改造クライアントなら属性 + 16（初期値で 19〜21 ブロック）先の動物に壁越しでも効かせられるが、間隔は守られるので、得られるのはふつうに当て続けたときと同じまで。**塞がない**。
 - サーバーからクライアントへ送るものは間引く（1 人あたりの送信の間隔を決める）。でたらめな通知を大量に送られても、サーバーの送信が増えないように。
-- クライアントの版（`VersionCheck` が覚える、Mod の一覧・`HelloMessage` の版）は改造クライアントなら書き換えられる。これで機能を切り替えてよいのは、ごまかしても本人だけが困るものに限る。
+- **要求の頻度**: 統計の要求（リセットを含む）・村人の繁殖の案内・状態の問い合わせ（`QueryMessage`）は、プレイヤーごとの `HitBudget`（4 回分まで貯められる）で間引き、通らなければ返事をせずに捨てる（`HitGate.request`。統計・村人は 20 tick、問い合わせは 1 tick ごとに 1 回分。ログアウトで消す）。統計は落とすと画面が空欄のままになり（クライアントは画面を開いたときだけ送る）、問い合わせは命中時に間隔を待たずに送るので、これより厳しくしない。
 
 ## 重要: サーバー側のブーストは時間枠ではない
 
@@ -161,7 +161,7 @@
 - ネザーゲート: 待ちは `Entity.portalProcess`（`PortalProcessor.portalTime`）。ネザーゲートだけ（エンドのゲートは待たない）。
 - 収穫: 1.21 には `HarvestDropsEvent` がないので、収穫物は `CommonHooks.handleBlockDrops`（`BlockDropsEvent`）を通す。壊すときの許可は `CommonHooks.fireBlockBreak`。
 - 保存データ: プレイヤーはデータアタッチメント `Registration.PLAYER_DATA`（死んでも残す。中身のキーは 1.12.2 の `PlayerPersisted.weakspot` と同じ）、順位はワールドの `SavedData`（`weakspot_leaderboard`）。
-- 設定: `ModConfigSpec` を、`ServerConfig`・`ClientConfig` のフィールドと注釈（`config/Config`）からリフレクションで組む（項目の名前・範囲・説明を 1.12.2 と 1 か所で揃えるため）。ファイルを保存すると NeoForge が読み直し（`ModConfigEvent.Reloading`）、サーバーの項目なら全員に送り直す。読み直しでは、そのファイル（server／client）の値だけをフィールドへ写す（NeoForge は保存の中で読み直しを知らせるので、両方を写すと、設定画面で変えてまだ保存していないもう片方の値が元に戻る）。設定画面は `WeakSpotGuiFactory`（NeoForge の標準の画面はファイルのカテゴリの並びになるので、`SettingGroups` のまとめで自作。1.20.1 版も同じ）。まとめの一覧も項目の画面も、画面に入らないときはページに分ける（Forge 1.12.2 の画面と違ってスクロールしないので、GUI の大きさが大きいと下の段が「完了」と重なる）。説明はバニラの `Tooltip` で、本当の改行で行が分かれる。
+- 設定: `ModConfigSpec` を、`ServerConfig`・`ClientConfig` のフィールドと注釈（`config/Config`）からリフレクションで組む（項目の名前・範囲・説明を 1.12.2 と 1 か所で揃えるため）。ファイルを保存すると NeoForge が読み直し（`ModConfigEvent.Reloading`）、サーバーの項目なら全員に送り直す。設定画面から保存したときは、この読み直しと保存のあとの 2 回送る（害はなく、ローダーの読み直しの知らせ方が変わっても送り漏れないように、重複は消さない）。読み直しでは、そのファイル（server／client）の値だけをフィールドへ写す（NeoForge は保存の中で読み直しを知らせるので、両方を写すと、設定画面で変えてまだ保存していないもう片方の値が元に戻る）。設定画面は `WeakSpotGuiFactory`（NeoForge の標準の画面はファイルのカテゴリの並びになるので、`SettingGroups` のまとめで自作。1.20.1 版も同じ）。まとめの一覧も項目の画面も、画面に入らないときはページに分ける（Forge 1.12.2 の画面と違ってスクロールしないので、GUI の大きさが大きいと下の段が「完了」と重なる）。説明はバニラの `Tooltip` で、本当の改行で行が分かれる。
 - コマンド: サーバーの `/weakspot` は Brigadier。クライアントの `/weakspot bug`・`skipupdate` は `RegisterClientCommandsEvent`（クライアントに無いサブコマンドは、NeoForge がそのままサーバーへ送る）。
 
 ### 1.20.1 版で違う所
@@ -182,6 +182,6 @@
 
 `[サーバー]` / `[クライアント]` の扱い・カテゴリ・設定の足し方は [CLAUDE.md](../CLAUDE.md) の「設定の約束事」、項目の一覧は [config.md](config.md)。
 
-- `throw` は Java の予約語なので、フィールドは `throwing`（`@Config.Name("throw")`）。根の `general` には `configVersion` だけを置く。
-- 移行（`WeakSpotConfig.migrate`）: `init` でも呼ぶ（クライアントだけで遊ぶときも移るように）。Forge は使われなくなった項目を自分では消さないので、6 で消す。`preInit` の間の `ConfigManager.sync` は「読み込み」になるので保存できない。値は `Property` に書いてから `sync` するので、`AVAILABLE` より前でも動く。
+- `throw` は Java の予約語なので、フィールドは `throwing`（`@Config.Name("throw")`）。
+- 項目・カテゴリを消しても、Forge は古い `weakspot.cfg` から消さない（残るのは見た目だけ）。ファイルの中身を移す仕組みは持たない（[CLAUDE.md](../CLAUDE.md) の「設定の約束事」）。
 - 読み直し（`reloadFromFile`）: 起動後の `sync` は `hasChanged` の項目だけファイル → フィールドの向きになるので、読み込んだあと全項目に `set` をし直す。
