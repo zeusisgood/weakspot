@@ -202,11 +202,6 @@ public class MiningStatsTest {
         final java.util.TreeMap<String, Object> values = new java.util.TreeMap<>();
 
         @Override
-        public boolean has(String key) {
-            return values.containsKey(key);
-        }
-
-        @Override
         public long getLong(String key) {
             Object value = values.get(key);
             return value instanceof Long ? (Long) value : 0;

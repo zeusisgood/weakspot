@@ -153,11 +153,6 @@ public final class ServerStats {
     private static MiningStats.Store store(NBTTagCompound tag) {
         return new MiningStats.Store() {
             @Override
-            public boolean has(String key) {
-                return tag.hasKey(key);
-            }
-
-            @Override
             public long getLong(String key) {
                 return tag.getLong(key);
             }

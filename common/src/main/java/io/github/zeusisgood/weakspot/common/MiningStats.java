@@ -98,8 +98,6 @@ public final class MiningStats {
 
     /** 保存先（各版の NBT）。ないキーの getLong / getDouble は 0。 */
     public interface Store {
-        boolean has(String key);
-
         long getLong(String key);
 
         double getDouble(String key);
