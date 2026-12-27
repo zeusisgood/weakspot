@@ -17,7 +17,7 @@ public final class SettingGroups {
 
     /** Mod が書き換える項目。ファイルには残す。 */
     public static final Set<String> HIDDEN = Collections.unmodifiableSet(
-            new HashSet<>(Arrays.asList("configVersion", "lastSeenVersion")));
+            new HashSet<>(Arrays.asList("lastSeenVersion")));
 
     /** まとめも項目も、画面に出る順。 */
     public static final Map<String, List<String>> GROUPS;

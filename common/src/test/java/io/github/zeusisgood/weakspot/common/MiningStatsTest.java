@@ -116,10 +116,7 @@ public class MiningStatsTest {
     @Test
     public void saveKeysFollowTheKindNames() {
         assertEquals("hits", MiningStats.saveKey(HitKind.MINING));
-        // 古いワールドのキー critHits は legacySaveKey で読む
         assertEquals("meleeHits", MiningStats.saveKey(HitKind.MELEE));
-        assertEquals("critHits", MiningStats.legacySaveKey(HitKind.MELEE));
-        assertEquals(null, MiningStats.legacySaveKey(HitKind.BOW));
         assertEquals("portalHits", MiningStats.saveKey(HitKind.PORTAL));
     }
 
@@ -192,15 +189,6 @@ public class MiningStatsTest {
                 + " targetBest, targetRounds, throwHits, vehicleHits]", store.values.keySet().toString());
         assertTrue(store.values.get("savedTicks") instanceof Double);
         assertTrue(store.values.get("hits") instanceof Long);
-    }
-
-    @Test
-    public void legacyMeleeKeyIsReadOnlyWithoutTheNewOne() {
-        MapStore old = new MapStore();
-        old.putLong("critHits", 42);
-        assertEquals(42, MiningStats.load(old).count(HitKind.MELEE));
-        old.putLong("meleeHits", 7);
-        assertEquals(7, MiningStats.load(old).count(HitKind.MELEE));
     }
 
     @Test

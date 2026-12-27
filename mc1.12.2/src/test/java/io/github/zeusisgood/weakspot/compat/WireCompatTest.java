@@ -155,17 +155,4 @@ public class WireCompatTest {
             assertEquals(kind.name(), stats(0).count(kind), back.count(kind));
         }
     }
-
-    @Test
-    public void legacyMeleeKeyIsRead() throws Exception {
-        Class<?> serverStats = Class.forName("io.github.zeusisgood.weakspot.server.ServerStats");
-        Method read = serverStats.getDeclaredMethod("read", NBTTagCompound.class);
-        read.setAccessible(true);
-        NBTTagCompound old = new NBTTagCompound();
-        old.setLong("critHits", 42);
-        assertEquals(42, ((MiningStats) read.invoke(null, old)).count(HitKind.MELEE));
-        // 新しいキーがあれば、そちらを読む
-        old.setLong("meleeHits", 7);
-        assertEquals(7, ((MiningStats) read.invoke(null, old)).count(HitKind.MELEE));
-    }
 }

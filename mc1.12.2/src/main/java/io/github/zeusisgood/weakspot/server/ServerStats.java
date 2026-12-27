@@ -136,8 +136,6 @@ public final class ServerStats {
         NBTTagCompound persisted = entityData.getCompoundTag(EntityPlayer.PERSISTED_NBT_TAG);
         entityData.setTag(EntityPlayer.PERSISTED_NBT_TAG, persisted);
         NBTTagCompound mine = persisted.getCompoundTag(TAG);
-        // 古い版の、節目の別の累計（今は使わない）。読み込んだときに消す
-        mine.removeTag("rewardHits");
         persisted.setTag(TAG, mine);
         return mine;
     }
