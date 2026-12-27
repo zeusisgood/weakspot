@@ -1,18 +1,15 @@
 package io.github.zeusisgood.weakspot.client;
 
 import io.github.zeusisgood.weakspot.CommonProxy;
-import io.github.zeusisgood.weakspot.WeakSpotMod;
 import io.github.zeusisgood.weakspot.common.HitKind;
 import io.github.zeusisgood.weakspot.common.MiningStats;
 import io.github.zeusisgood.weakspot.config.SyncedSettings;
-import io.github.zeusisgood.weakspot.network.HelloMessage;
 import io.github.zeusisgood.weakspot.network.MarkerMessage.MarkerData;
 import io.github.zeusisgood.weakspot.network.TargetMessage;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraftforge.client.ConfigScreenHandler;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.common.MinecraftForge;
@@ -26,7 +23,6 @@ public class ClientProxy extends CommonProxy {
     public void init(IEventBus modBus, ModContainer container) {
         modBus.addListener(ClientProxy::onRegisterKeys);
         MinecraftForge.EVENT_BUS.addListener(ClientProxy::onRegisterClientCommands);
-        MinecraftForge.EVENT_BUS.addListener(ClientProxy::onLoggingIn);
         container.registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
                 () -> new ConfigScreenHandler.ConfigScreenFactory(
                         (mc, parent) -> WeakSpotGuiFactory.createConfigGui(parent)));
@@ -39,11 +35,6 @@ public class ClientProxy extends CommonProxy {
 
     private static void onRegisterClientCommands(RegisterClientCommandsEvent event) {
         BugCommand.register(event.getDispatcher());
-    }
-
-    /** サーバーが版を知るため（Forge は相手の Mod の版を教えてくれない）。 */
-    private static void onLoggingIn(ClientPlayerNetworkEvent.LoggingIn event) {
-        WeakSpotMod.network.sendToServer(new HelloMessage());
     }
 
     @Override

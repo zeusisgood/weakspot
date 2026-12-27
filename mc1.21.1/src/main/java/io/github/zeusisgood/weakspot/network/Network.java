@@ -41,7 +41,6 @@ public final class Network {
         toClient(registrar, "target", TargetMessage.class, TargetMessage::new);
         toServer(registrar, "target_action", TargetActionMessage.class, TargetActionMessage::new);
         toClient(registrar, "other_target", OtherTargetMessage.class, OtherTargetMessage::new);
-        toServer(registrar, "hello", HelloMessage.class, HelloMessage::new);
     }
 
     @SuppressWarnings("unchecked")

@@ -39,7 +39,6 @@ public final class Network {
         toClient(TargetMessage.class, TargetMessage::new);
         toServer(TargetActionMessage.class, TargetActionMessage::new);
         toClient(OtherTargetMessage.class, OtherTargetMessage::new);
-        toServer(HelloMessage.class, HelloMessage::new);
     }
 
     private <T extends Message> void toServer(Class<T> type, Supplier<T> factory) {
