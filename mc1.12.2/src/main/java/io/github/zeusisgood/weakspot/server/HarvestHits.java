@@ -17,9 +17,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.event.ForgeEventFactory;
-import net.minecraftforge.event.world.BlockEvent;
 
 /**
  * 保護の Mod が止められるように、壊すときの BreakEvent を出す。収穫物は、ほかの Mod も変えられるように HarvestDropsEvent を通す。
@@ -37,8 +36,7 @@ final class HarvestHits {
         if (replanted == null) {
             return false;
         }
-        BlockEvent.BreakEvent breakEvent = new BlockEvent.BreakEvent(world, pos, state, player);
-        if (MinecraftForge.EVENT_BUS.post(breakEvent)) {
+        if (ForgeHooks.onBlockBreakEvent(world, player.interactionManager.getGameType(), player, pos) < 0) {
             return false;
         }
         Block block = state.getBlock();
