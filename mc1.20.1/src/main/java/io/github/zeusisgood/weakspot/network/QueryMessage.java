@@ -1,6 +1,7 @@
 package io.github.zeusisgood.weakspot.network;
 
 import io.github.zeusisgood.weakspot.common.HitKind;
+import io.github.zeusisgood.weakspot.server.HitGate;
 import io.github.zeusisgood.weakspot.server.QueryHandlers;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
@@ -51,6 +52,10 @@ public class QueryMessage extends Message {
         if (kind == null) {
             return;
         }
-        ServerThread.run(ctx, player -> QueryHandlers.onQuery(player, kind, target));
+        ServerThread.run(ctx, player -> {
+            if (HitGate.request(player, HitGate.Request.QUERY)) {
+                QueryHandlers.onQuery(player, kind, target);
+            }
+        });
     }
 }

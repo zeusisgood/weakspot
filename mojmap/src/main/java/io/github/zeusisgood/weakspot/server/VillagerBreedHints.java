@@ -44,6 +44,9 @@ final class VillagerBreedHints {
         if (villager.isBaby() || !ServerSwitches.isEnabled(player, HitKind.ANIMAL)) {
             return;
         }
+        if (!HitGate.request(player, HitGate.Request.VILLAGER)) {
+            return;
+        }
         List<Reason> reasons = reasons(villager);
         List<Line> lines = lines(villager, reasons, settings);
         String text = signature(lines);

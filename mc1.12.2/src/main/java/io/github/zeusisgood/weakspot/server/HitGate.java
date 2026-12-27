@@ -16,14 +16,38 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.PlayerEvent;
 
-/** ヒット通知の共通の前置き（論理サーバー）。種類ごとの条件（弓を引いているか、など）は、各 *Hits に残す。 */
+/** ヒット通知と要求の共通の前置き（論理サーバー）。種類ごとの条件（弓を引いているか、など）は、各 *Hits に残す。 */
 @Mod.EventBusSubscriber(modid = WeakSpotMod.MODID)
 public final class HitGate {
 
     /** ready / mark を使う種類だけ。 */
     private static final Map<HitKind, Map<UUID, HitBudget>> BUDGETS = new EnumMap<>(HitKind.class);
 
+    /** クライアントからの要求の間隔（tick）。HitBudget なので BURST 回分まで続けて通る。 */
+    public enum Request {
+        /** 落とすと統計画面が空欄のままになるので、これより厳しくしない。 */
+        STATS(20),
+        VILLAGER(20),
+        /** 命中時は間隔を無視してすぐに問い合わせるので、これより厳しくすると通常の問い合わせを捨てる。 */
+        QUERY(1);
+
+        final int interval;
+
+        Request(int interval) {
+            this.interval = interval;
+        }
+    }
+
+    private static final Map<Request, Map<UUID, HitBudget>> REQUESTS = new EnumMap<>(Request.class);
+
     private HitGate() {
+    }
+
+    /** 通らなければ、要求を黙って捨てる（返事を送らない）。 */
+    public static boolean request(EntityPlayerMP player, Request request) {
+        return REQUESTS.computeIfAbsent(request, r -> new HashMap<>())
+                .computeIfAbsent(player.getUniqueID(), id -> new HitBudget())
+                .tryUse(player.mcServer.getTickCounter(), request.interval);
     }
 
     /** プレイヤーの一時オフ・種類ごとのオフも見る。観戦モードは受け付けない（クリエイティブは受け付ける）。 */
@@ -94,6 +118,9 @@ public final class HitGate {
     private static void forgetAll(EntityPlayer player, Leave leave) {
         if (leave == Leave.LOGOUT) {
             for (Map<UUID, HitBudget> budgets : BUDGETS.values()) {
+                budgets.remove(player.getUniqueID());
+            }
+            for (Map<UUID, HitBudget> budgets : REQUESTS.values()) {
                 budgets.remove(player.getUniqueID());
             }
         }
