@@ -4,6 +4,7 @@ import io.github.zeusisgood.weakspot.PlayerRules;
 import io.github.zeusisgood.weakspot.WeakSpotMod;
 import io.github.zeusisgood.weakspot.common.HitBudget;
 import io.github.zeusisgood.weakspot.common.HitKind;
+import io.github.zeusisgood.weakspot.common.RequestLimit;
 import io.github.zeusisgood.weakspot.config.SyncedSettings;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -23,28 +24,13 @@ public final class HitGate {
     /** ready / mark を使う種類だけ。 */
     private static final Map<HitKind, Map<UUID, HitBudget>> BUDGETS = new EnumMap<>(HitKind.class);
 
-    /** クライアントからの要求の間隔（tick）。HitBudget なので BURST 回分まで続けて通る。 */
-    public enum Request {
-        /** 落とすと統計画面が空欄のままになるので、これより厳しくしない。 */
-        STATS(20),
-        VILLAGER(20),
-        /** 命中時は間隔を無視してすぐに問い合わせるので、これより厳しくすると通常の問い合わせを捨てる。 */
-        QUERY(1);
-
-        final int interval;
-
-        Request(int interval) {
-            this.interval = interval;
-        }
-    }
-
-    private static final Map<Request, Map<UUID, HitBudget>> REQUESTS = new EnumMap<>(Request.class);
+    private static final Map<RequestLimit, Map<UUID, HitBudget>> REQUESTS = new EnumMap<>(RequestLimit.class);
 
     private HitGate() {
     }
 
     /** 通らなければ、要求を黙って捨てる（返事を送らない）。 */
-    public static boolean request(ServerPlayer player, Request request) {
+    public static boolean request(ServerPlayer player, RequestLimit request) {
         return REQUESTS.computeIfAbsent(request, r -> new HashMap<>())
                 .computeIfAbsent(player.getUUID(), id -> new HitBudget())
                 .tryUse(player.server.getTickCount(), request.interval);

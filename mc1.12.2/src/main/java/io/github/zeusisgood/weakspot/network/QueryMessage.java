@@ -1,6 +1,7 @@
 package io.github.zeusisgood.weakspot.network;
 
 import io.github.zeusisgood.weakspot.common.HitKind;
+import io.github.zeusisgood.weakspot.common.RequestLimit;
 import io.github.zeusisgood.weakspot.server.HitGate;
 import io.github.zeusisgood.weakspot.server.QueryHandlers;
 import io.netty.buffer.ByteBuf;
@@ -56,7 +57,7 @@ public class QueryMessage implements IMessage {
                 return null;
             }
             return ServerThread.run(ctx, player -> {
-                if (HitGate.request(player, HitGate.Request.QUERY)) {
+                if (HitGate.request(player, RequestLimit.QUERY)) {
                     QueryHandlers.onQuery(player, kind, target);
                 }
             });

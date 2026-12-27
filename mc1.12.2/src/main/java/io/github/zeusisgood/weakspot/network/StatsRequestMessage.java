@@ -1,6 +1,7 @@
 package io.github.zeusisgood.weakspot.network;
 
 import io.github.zeusisgood.weakspot.WeakSpotMod;
+import io.github.zeusisgood.weakspot.common.RequestLimit;
 import io.github.zeusisgood.weakspot.server.HitGate;
 import io.github.zeusisgood.weakspot.server.ServerStats;
 import io.netty.buffer.ByteBuf;
@@ -36,7 +37,7 @@ public class StatsRequestMessage implements IMessage {
         public IMessage onMessage(StatsRequestMessage message, MessageContext ctx) {
             boolean reset = message.reset;
             return ServerThread.run(ctx, player -> {
-                if (!HitGate.request(player, HitGate.Request.STATS)) {
+                if (!HitGate.request(player, RequestLimit.STATS)) {
                     return;
                 }
                 if (reset) {

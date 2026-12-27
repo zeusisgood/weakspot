@@ -1,6 +1,7 @@
 package io.github.zeusisgood.weakspot.server;
 
 import io.github.zeusisgood.weakspot.common.HitKind;
+import io.github.zeusisgood.weakspot.common.RequestLimit;
 import io.github.zeusisgood.weakspot.common.VillagerBreeding.Mate;
 import io.github.zeusisgood.weakspot.common.VillagerBreeding.Reason;
 import io.github.zeusisgood.weakspot.common.VillagerBreeding;
@@ -44,7 +45,7 @@ final class VillagerBreedHints {
         if (villager.isBaby() || !ServerSwitches.isEnabled(player, HitKind.ANIMAL)) {
             return;
         }
-        if (!HitGate.request(player, HitGate.Request.VILLAGER)) {
+        if (!HitGate.request(player, RequestLimit.VILLAGER)) {
             return;
         }
         List<Reason> reasons = reasons(villager);
