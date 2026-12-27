@@ -134,8 +134,10 @@ public final class AnimalHits {
             int next = AnimalTimers.babyAfterHit(age, AnimalTimers.ticksPerHit(AnimalTimers.BABY_TICKS,
                     settings.animalBabyHits));
             if (next == 0) {
-                // バニラの ageUp で、大人になったときの処理（onGrowingAdult）も呼ぶ
+                // バニラの ageUp で、大人になったときの処理（onGrowingAdult）も呼ぶ。ageUp は餌で進めた分（forcedAge）を
+                // 繁殖の待ちとして年齢に入れるので、0 に戻してすぐ繁殖できるようにする（setGrowingAge は onGrowingAdult を呼ばない）
                 animal.ageUp(-age / 20 + 1, false);
+                animal.setGrowingAge(0);
             } else {
                 animal.setGrowingAge(next);
             }
