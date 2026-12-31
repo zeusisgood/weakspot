@@ -17,12 +17,16 @@ public final class BreedHintHud {
 
     /** バニラのアクションバーと同じ。サーバーが重くて再送が遅れても点滅しないように。 */
     private static final int KEEP_TICKS = 60;
+    /** 照準を外すかキーを離してから消えるまで。読み終える前に消えないように。 */
+    private static final int LINGER_TICKS = 100;
     private static final int MAX_WIDTH = 300;
 
     private static List<Component> lines = List.of();
     private static long receivedTick;
-    /** 受け取ったときに見ていた村人。別の村人に目を移したら、その村人の返事が来るまで古い理由を出さない。 */
+    /** 表示中の理由の村人（受け取ったときに長押しで見ていた村人）。 */
     private static int targetId = -1;
+    /** 長押しして targetId の村人を見ていた最後の tick。 */
+    private static long lastAimTick;
 
     private BreedHintHud() {
     }
@@ -35,7 +39,13 @@ public final class BreedHintHud {
         }
         lines = parsed;
         receivedTick = ClientWeakSpotHandler.clientTick;
-        targetId = villagerId(Minecraft.getInstance());
+        Minecraft mc = Minecraft.getInstance();
+        int id = villagerId(mc);
+        // 何も見ていないときに届いたのは、直前の村人への遅れた返事なので targetId を変えない
+        if (mc.options.keyUse.isDown() && id != -1) {
+            targetId = id;
+            lastAimTick = receivedTick;
+        }
         return true;
     }
 
@@ -73,9 +83,18 @@ public final class BreedHintHud {
         if (lines.isEmpty()) {
             return;
         }
-        if (ClientWeakSpotHandler.clientTick - receivedTick > KEEP_TICKS || !mc.options.keyUse.isDown()
-                || villagerId(mc) != targetId || targetId == -1 || !PlayerRules.canUse(mc.player)) {
+        long now = ClientWeakSpotHandler.clientTick;
+        boolean holding = mc.options.keyUse.isDown();
+        int id = villagerId(mc);
+        if (holding && id == targetId) {
+            lastAimTick = now;
+        }
+        // 長押しで別の村人に合わせたら、その村人の返事を待つ（前の村人の理由に見えないように）
+        if (targetId == -1 || !PlayerRules.canUse(mc.player) || mc.screen != null
+                || (holding && id != -1 && id != targetId)
+                || now - lastAimTick > LINGER_TICKS || lastAimTick - receivedTick > KEEP_TICKS) {
             lines = List.of();
+            targetId = -1;
             return;
         }
         Font font = mc.font;
