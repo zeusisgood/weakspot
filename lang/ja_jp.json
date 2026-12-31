@@ -248,6 +248,7 @@
   "weakspot.client.hud.vehicleboostbarenabled.tooltip": "乗り物を加速している間、照準の上に残り時間のゲージ（水色）を表示するか\nファイル: client.hud.vehicleBoostBarEnabled",
 
   "weakspot.command.usage": "/weakspot stats <プレイヤー> | /weakspot reset <プレイヤー>（オンラインのプレイヤーだけ） | /weakspot reload | /weakspot top [mining|combo|target|total] | /weakspot bug（不具合の報告の方法）",
+  "weakspot.command.usage.everyone": "/weakspot top [mining|combo|target|total] | /weakspot bug（不具合の報告の方法）",
   "weakspot.command.usage.stats": "/weakspot stats <プレイヤー>",
   "weakspot.command.usage.reset": "/weakspot reset <プレイヤー>",
   "weakspot.command.usage.reload": "/weakspot reload",

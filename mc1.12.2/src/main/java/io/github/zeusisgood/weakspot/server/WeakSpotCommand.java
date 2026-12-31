@@ -39,7 +39,8 @@ public final class WeakSpotCommand extends CommandBase {
 
     @Override
     public String getUsage(ICommandSender sender) {
-        return "weakspot.command.usage";
+        return sender.canUseCommand(ADMIN_LEVEL, getName()) ? "weakspot.command.usage"
+                : "weakspot.command.usage.everyone";
     }
 
     @Override
@@ -57,7 +58,7 @@ public final class WeakSpotCommand extends CommandBase {
     @Override
     public void execute(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
         if (args.length == 0) {
-            sender.sendMessage(new TextComponentTranslation("weakspot.command.usage"));
+            sender.sendMessage(new TextComponentTranslation(getUsage(sender)));
             return;
         }
         String sub = args[0];

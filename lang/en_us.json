@@ -248,6 +248,7 @@
   "weakspot.client.hud.vehicleboostbarenabled.tooltip": "Show the remaining boost time (light blue) above the crosshair while your vehicle is boosted.\nFile: client.hud.vehicleBoostBarEnabled",
 
   "weakspot.command.usage": "/weakspot stats <player> | /weakspot reset <player> (online players only) | /weakspot reload | /weakspot top [mining|combo|target|total] | /weakspot bug (how to report a bug)",
+  "weakspot.command.usage.everyone": "/weakspot top [mining|combo|target|total] | /weakspot bug (how to report a bug)",
   "weakspot.command.usage.stats": "/weakspot stats <player>",
   "weakspot.command.usage.reset": "/weakspot reset <player>",
   "weakspot.command.usage.reload": "/weakspot reload",

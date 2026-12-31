@@ -42,6 +42,11 @@ public class WeakSpotCommandTest {
     }
 
     @Test
+    public void usageShowsOnlyEveryoneCommandsForNonAdmin() {
+        assertEquals("weakspot.command.usage.everyone", new WeakSpotCommand().getUsage(nonAdmin()));
+    }
+
+    @Test
     public void tabCompletionOffersOnlyTopForNonAdmin() {
         assertEquals(Collections.singletonList("top"),
                 new WeakSpotCommand().getTabCompletions(null, nonAdmin(), new String[] {""}, null));

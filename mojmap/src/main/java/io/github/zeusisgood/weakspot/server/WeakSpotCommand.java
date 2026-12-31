@@ -38,7 +38,9 @@ public final class WeakSpotCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("weakspot")
                 .executes(ctx -> {
-                    ctx.getSource().sendSystemMessage(Component.translatable("weakspot.command.usage"));
+                    CommandSourceStack source = ctx.getSource();
+                    source.sendSystemMessage(Component.translatable(source.hasPermission(ADMIN_LEVEL)
+                            ? "weakspot.command.usage" : "weakspot.command.usage.everyone"));
                     return 1;
                 })
                 .then(Commands.literal("top")
