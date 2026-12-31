@@ -36,7 +36,7 @@ public final class HitGate {
                 .tryUse(player.server.getTickCount(), request.interval);
     }
 
-    /** プレイヤーの一時オフ・種類ごとのオフも見る。観戦モードは受け付けない（クリエイティブは受け付ける）。 */
+    /** プレイヤーの一時オフ・種類ごとのオフも見る。アドベンチャーと観戦は受け付けない（クリエイティブは受け付ける。理由は PlayerRules）。 */
     static boolean allowed(ServerPlayer player, HitKind kind) {
         return SyncedSettings.server().enabled(kind) && ServerSwitches.isEnabled(player, kind)
                 && PlayerRules.canUse(player);

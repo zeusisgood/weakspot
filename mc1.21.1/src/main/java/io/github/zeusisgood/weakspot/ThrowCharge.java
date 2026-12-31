@@ -67,7 +67,8 @@ public final class ThrowCharge {
     @SubscribeEvent
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
         Player player = event.getEntity();
-        if (event.getHand() != InteractionHand.MAIN_HAND || !isThrowable(event.getItemStack())) {
+        if (event.getHand() != InteractionHand.MAIN_HAND || !isThrowable(event.getItemStack())
+                || !PlayerRules.canUse(player)) {
             return;
         }
         double amount = CHARGES.take(player);

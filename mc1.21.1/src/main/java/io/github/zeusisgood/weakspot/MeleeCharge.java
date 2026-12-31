@@ -73,7 +73,8 @@ public final class MeleeCharge {
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void onCriticalHit(CriticalHitEvent event) {
         Player player = event.getEntity();
-        if (!(event.getTarget() instanceof LivingEntity) || CHARGES.amount(player) <= 0) {
+        if (!(event.getTarget() instanceof LivingEntity) || CHARGES.amount(player) <= 0
+                || !PlayerRules.canUse(player)) {
             return;
         }
         double charge = CHARGES.take(player);

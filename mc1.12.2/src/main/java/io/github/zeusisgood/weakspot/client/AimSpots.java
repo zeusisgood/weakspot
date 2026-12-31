@@ -1,5 +1,6 @@
 package io.github.zeusisgood.weakspot.client;
 
+import io.github.zeusisgood.weakspot.PlayerRules;
 import io.github.zeusisgood.weakspot.WeakSpotMod;
 import io.github.zeusisgood.weakspot.common.HitKind;
 import io.github.zeusisgood.weakspot.config.SyncedSettings;
@@ -110,8 +111,9 @@ final class AimSpots {
             return;
         }
         float partialTicks = event.getPartialTicks();
+        boolean gauges = PlayerRules.canUse(mc.player);
         for (AimSpotKind k : KINDS) {
-            boolean gauge = k.hasGauge(mc, partialTicks);
+            boolean gauge = gauges && k.hasGauge(mc, partialTicks);
             if (!k.spot.has() && !gauge) {
                 continue;
             }

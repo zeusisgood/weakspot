@@ -177,7 +177,7 @@ public final class BowDraw {
             used += added;
         }
         Integer hits = OVERCHARGE.remove(player);
-        if (hits == null || hits <= 0 || used < full) {
+        if (hits == null || hits <= 0 || used < full || !PlayerRules.canUse(player)) {
             return;
         }
         if (stack.getItem() instanceof TridentItem) {
@@ -226,7 +226,7 @@ public final class BowDraw {
             event.setCharge(event.getCharge() + BowMath.addedTicks(event.getCharge(), ticks));
         }
         Integer hits = OVERCHARGE.remove(player);
-        if (hits != null && hits > 0 && !player.level().isClientSide) {
+        if (hits != null && hits > 0 && !player.level().isClientSide && PlayerRules.canUse(player)) {
             LOOSED.put(player, new Loose(BowMath.overchargeMultiplier(hits), player.level().getGameTime()));
         }
     }
@@ -244,6 +244,9 @@ public final class BowDraw {
             return;
         }
         stack.removeTagKey(CROSSBOW_OVERCHARGE);
+        if (!PlayerRules.canUse(player)) {
+            return;
+        }
         LOOSED.put(player, new Loose(BowMath.overchargeMultiplier(hits), player.level().getGameTime()));
     }
 

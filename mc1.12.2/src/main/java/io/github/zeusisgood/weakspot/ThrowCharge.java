@@ -66,7 +66,8 @@ public final class ThrowCharge {
     @SubscribeEvent
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
         EntityPlayer player = event.getEntityPlayer();
-        if (event.getHand() != EnumHand.MAIN_HAND || !isThrowable(event.getItemStack())) {
+        if (event.getHand() != EnumHand.MAIN_HAND || !isThrowable(event.getItemStack())
+                || !PlayerRules.canUse(player)) {
             return;
         }
         double amount = CHARGES.take(player);

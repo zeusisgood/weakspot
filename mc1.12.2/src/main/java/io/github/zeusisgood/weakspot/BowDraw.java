@@ -98,7 +98,7 @@ public final class BowDraw {
             event.setCharge(event.getCharge() + BowMath.addedTicks(event.getCharge(), ticks));
         }
         Integer hits = OVERCHARGE.remove(player);
-        if (hits != null && hits > 0 && !player.world.isRemote) {
+        if (hits != null && hits > 0 && !player.world.isRemote && PlayerRules.canUse(player)) {
             LOOSED.put(player, new Loose(BowMath.overchargeMultiplier(hits), player.world.getTotalWorldTime()));
         }
     }
