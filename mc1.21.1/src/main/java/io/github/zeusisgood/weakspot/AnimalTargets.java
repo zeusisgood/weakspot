@@ -90,8 +90,8 @@ public final class AnimalTargets {
             return false;
         }
         // 繁殖ヒントを読めるように、タイマーがなくても取引画面を開かない（しゃがまなければ開く）
-        return target instanceof Villager || world.isClientSide
+        return target instanceof Villager || (world.isClientSide
                 ? WeakSpotMod.proxy.animalWeakSpotActive(target.getId())
-                : AnimalHits.hasActiveTimer(target, settings);
+                : AnimalHits.hasActiveTimer(target, settings));
     }
 }
