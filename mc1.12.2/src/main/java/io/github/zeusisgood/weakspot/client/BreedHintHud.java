@@ -30,6 +30,8 @@ public final class BreedHintHud {
 
     private static List<ITextComponent> lines = Collections.emptyList();
     private static long receivedTick;
+    /** 受け取ったときに見ていた村人。別の村人に目を移したら、その村人の返事が来るまで古い理由を出さない。 */
+    private static int targetId = -1;
 
     private BreedHintHud() {
     }
@@ -44,6 +46,7 @@ public final class BreedHintHud {
         if (parsed != null) {
             lines = parsed;
             receivedTick = ClientWeakSpotHandler.clientTick;
+            targetId = villagerId(Minecraft.getMinecraft());
             event.setCanceled(true);
         }
     }
@@ -76,15 +79,20 @@ public final class BreedHintHud {
         return parsed.isEmpty() ? null : parsed;
     }
 
+    /** 照準の先が村人でなければ -1。 */
+    private static int villagerId(Minecraft mc) {
+        RayTraceResult hit = mc.objectMouseOver;
+        return hit != null && hit.entityHit instanceof EntityVillager ? hit.entityHit.getEntityId() : -1;
+    }
+
     @SubscribeEvent
     public static void onOverlayPost(RenderGameOverlayEvent.Post event) {
         if (event.getType() != RenderGameOverlayEvent.ElementType.ALL || lines.isEmpty()) {
             return;
         }
         Minecraft mc = Minecraft.getMinecraft();
-        RayTraceResult hit = mc.objectMouseOver;
         if (ClientWeakSpotHandler.clientTick - receivedTick > KEEP_TICKS || mc.player == null
-                || !mc.gameSettings.keyBindUseItem.isKeyDown() || hit == null || !(hit.entityHit instanceof EntityVillager)
+                || !mc.gameSettings.keyBindUseItem.isKeyDown() || villagerId(mc) != targetId || targetId == -1
                 || !PlayerRules.canUse(mc.player)) {
             lines = Collections.emptyList();
             return;

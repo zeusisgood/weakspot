@@ -21,6 +21,8 @@ public final class BreedHintHud {
 
     private static List<Component> lines = List.of();
     private static long receivedTick;
+    /** 受け取ったときに見ていた村人。別の村人に目を移したら、その村人の返事が来るまで古い理由を出さない。 */
+    private static int targetId = -1;
 
     private BreedHintHud() {
     }
@@ -33,6 +35,7 @@ public final class BreedHintHud {
         }
         lines = parsed;
         receivedTick = ClientWeakSpotHandler.clientTick;
+        targetId = villagerId(Minecraft.getInstance());
         return true;
     }
 
@@ -59,14 +62,19 @@ public final class BreedHintHud {
         return parsed.isEmpty() ? null : parsed;
     }
 
+    /** 照準の先が村人でなければ -1。 */
+    private static int villagerId(Minecraft mc) {
+        return mc.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof Villager villager
+                ? villager.getId() : -1;
+    }
+
     /** leftHeight / rightHeight はローダーの HUD の積み上がり（体力・防具・空腹などの段）。 */
     public static void render(GuiGraphics g, Minecraft mc, int leftHeight, int rightHeight) {
         if (lines.isEmpty()) {
             return;
         }
         if (ClientWeakSpotHandler.clientTick - receivedTick > KEEP_TICKS || !mc.options.keyUse.isDown()
-                || !(mc.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof Villager)
-                || !PlayerRules.canUse(mc.player)) {
+                || villagerId(mc) != targetId || targetId == -1 || !PlayerRules.canUse(mc.player)) {
             lines = List.of();
             return;
         }
