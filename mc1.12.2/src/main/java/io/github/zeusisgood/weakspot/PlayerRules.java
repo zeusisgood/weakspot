@@ -2,6 +2,7 @@ package io.github.zeusisgood.weakspot;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.world.GameType;
 
 public final class PlayerRules {
 
@@ -14,7 +15,8 @@ public final class PlayerRules {
      */
     public static boolean canUse(EntityPlayer player) {
         if (player instanceof EntityPlayerMP) {
-            return !((EntityPlayerMP) player).interactionManager.getGameType().isAdventure();
+            GameType mode = ((EntityPlayerMP) player).interactionManager.getGameType();
+            return mode != GameType.ADVENTURE && mode != GameType.SPECTATOR;
         }
         return player.capabilities.allowEdit;
     }
