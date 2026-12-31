@@ -124,9 +124,6 @@ public final class HitGate {
         if (leave == Leave.LOGOUT) {
             ServerSwitches.forgetOnLogout(player);
             MiningRewards.forgetOnLogout(player);
-            if (player instanceof EntityPlayerMP) {
-                VillagerBreedHints.onLogout((EntityPlayerMP) player);
-            }
         }
     }
 }

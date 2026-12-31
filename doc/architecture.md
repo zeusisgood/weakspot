@@ -63,7 +63,7 @@
 ### 動物
 
 - 判定は両側の `AnimalTargets`。動物のタイマーはクライアントに届いていない（`getGrowingAge` は ±1、卵のタイマー・村人の取引は同期されない）ので、`AnimalStates` が問い合わせ（`QueryMessage` / `StateMessage`）、返事が来るまで弱点を出さない。バニラの動作の抑止は、サーバーは自分で調べて止め、クライアントは返事を覚えているときだけ止める（最初の右クリックは返事の前なので、サーバーが止める）。
-- 効果は `server/AnimalHits`。村人の取引は `server/VillagerTrades`（非公開の `buyingList`・`populateBuyingList`）。繁殖できない理由は `server/VillagerBreedHints`・`common/VillagerBreeding`（バニラの `EntityAIVillagerMate` と同じ条件。`getIsWillingToMate(true)` は食べ物を減らすので `false` で読む。バニラの `hasEnoughFoodToBreed` はビートルートも数えるが、その気にするときに減らさないので、その気にならない）。
+- 効果は `server/AnimalHits`。村人の取引は `server/VillagerTrades`（非公開の `buyingList`・`populateBuyingList`）。繁殖できない理由は `server/VillagerBreedHints`（理由をつないだ 1 つの文をアクションバー向けに送る）・`common/VillagerBreeding`（バニラの `EntityAIVillagerMate` と同じ条件。`getIsWillingToMate(true)` は食べ物を減らすので `false` で読む。バニラの `hasEnoughFoodToBreed` はビートルートも数えるが、その気にするときに減らさないので、その気にならない）。アクションバーは折り返さず長い文がはみ出すので、クライアントの `client/BreedHintHud` がチャット受信イベントで `weakspot.breed.line` / `.ready` のアクションバー向けの文だけを取り消し、理由ごとに分けて体力バーの上に描く（行の位置はローダーの HUD の積み上がり高さ `left_height` / `leftHeight` から。形が読めなければ取り消さず、アクションバーにそのまま出る）。表示は右クリックを押して村人を見ている間だけで、最後に受け取ってから 60 tick で消す。サーバーは同じ文の重複を止めない（送る回数は `RequestLimit.VILLAGER` が抑える）。しゃがみ＋素手の村人への右クリックは、タイマーがなくても取引画面を開かせない（`AnimalTargets.cancelIfWeakSpotApplies`）。
 - 自分の動物の弱点は、体に隠れた部分も深度テストを切って薄く重ねる（ニワトリなど、模型が当たり判定の箱より外に出るため）。
 
 ### 表示と音（クライアント）

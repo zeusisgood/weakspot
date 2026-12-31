@@ -501,6 +501,7 @@
   "weakspot.news.1.14.0": "Fixed charges not working in single player; other fixes",
   "weakspot.breed.line": "Breeding: %s",
   "weakspot.breed.separator": " / ",
+  "weakspot.breed.item": "- %s",
   "weakspot.breed.ready": "Ready to breed (it starts after a short wait)",
   "weakspot.breed.no_village": "Not in a village (needs houses with doors)",
   "weakspot.breed.not_season": "A villager died nearby; no breeding for a while",

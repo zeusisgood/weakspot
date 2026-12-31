@@ -7,12 +7,8 @@ import io.github.zeusisgood.weakspot.common.VillagerBreeding.Mate;
 import io.github.zeusisgood.weakspot.common.VillagerBreeding.Reason;
 import io.github.zeusisgood.weakspot.config.SyncedSettings;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
-import java.util.UUID;
 import net.minecraft.entity.passive.EntityVillager;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.Items;
@@ -29,13 +25,6 @@ import net.minecraft.village.Village;
 /** 文は翻訳キーで送る（接続できるクライアントは必ずキーを持っている）。 */
 final class VillagerBreedHints {
 
-    /** アクションバーは 3 秒ほどで消える。 */
-    private static final long RESEND_TICKS = 20;
-
-    /** 同じものを続けて送らないため。 */
-    private static final Map<UUID, String> LAST_TEXT = new HashMap<>();
-    private static final Map<UUID, Long> LAST_TICK = new HashMap<>();
-
     private VillagerBreedHints() {
     }
 
@@ -48,23 +37,9 @@ final class VillagerBreedHints {
         }
         List<Reason> reasons = reasons(villager);
         List<Line> lines = lines(villager, reasons, settings);
-        String text = signature(lines);
-        UUID id = player.getUniqueID();
-        long now = player.world.getTotalWorldTime();
-        Long last = LAST_TICK.get(id);
-        if (text.equals(LAST_TEXT.get(id)) && last != null && now - last < RESEND_TICKS) {
-            return;
-        }
-        LAST_TEXT.put(id, text);
-        LAST_TICK.put(id, now);
         ITextComponent message = component(lines);
         message.getStyle().setColor(reasons.isEmpty() ? TextFormatting.GREEN : TextFormatting.GOLD);
         player.sendStatusMessage(message, true);
-    }
-
-    static void onLogout(EntityPlayerMP player) {
-        LAST_TEXT.remove(player.getUniqueID());
-        LAST_TICK.remove(player.getUniqueID());
     }
 
     private static List<Reason> reasons(EntityVillager villager) {
@@ -138,14 +113,6 @@ final class VillagerBreedHints {
             default:
                 return new Line(key);
         }
-    }
-
-    private static String signature(List<Line> lines) {
-        StringBuilder sb = new StringBuilder();
-        for (Line line : lines) {
-            sb.append(line.key).append(Arrays.toString(line.args)).append(';');
-        }
-        return sb.toString();
     }
 
     /** 理由の部分も翻訳キー。 */

@@ -89,7 +89,8 @@ public final class AnimalTargets {
         if (!isTarget(player, target, settings)) {
             return false;
         }
-        return world.isClientSide
+        // 繁殖ヒントを読めるように、タイマーがなくても取引画面を開かない（しゃがまなければ開く）
+        return target instanceof Villager || world.isClientSide
                 ? WeakSpotMod.proxy.animalWeakSpotActive(target.getId())
                 : AnimalHits.hasActiveTimer(target, settings);
     }

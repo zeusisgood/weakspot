@@ -7,12 +7,8 @@ import io.github.zeusisgood.weakspot.common.VillagerBreeding.Reason;
 import io.github.zeusisgood.weakspot.common.VillagerBreeding;
 import io.github.zeusisgood.weakspot.config.SyncedSettings;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
-import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -29,14 +25,8 @@ import net.minecraft.world.entity.npc.Villager;
  */
 final class VillagerBreedHints {
 
-    /** アクションバーは 3 秒ほどで消える。 */
-    private static final long RESEND_TICKS = 20;
     /** VillagerMakeLove#takeVacantBed と同じ。 */
     private static final int BED_RANGE = 48;
-
-    /** 同じものを続けて送らないため。 */
-    private static final Map<UUID, String> LAST_TEXT = new HashMap<>();
-    private static final Map<UUID, Long> LAST_TICK = new HashMap<>();
 
     private VillagerBreedHints() {
     }
@@ -50,22 +40,8 @@ final class VillagerBreedHints {
         }
         List<Reason> reasons = reasons(villager);
         List<Line> lines = lines(villager, reasons, settings);
-        String text = signature(lines);
-        UUID id = player.getUUID();
-        long now = player.level().getGameTime();
-        Long last = LAST_TICK.get(id);
-        if (text.equals(LAST_TEXT.get(id)) && last != null && now - last < RESEND_TICKS) {
-            return;
-        }
-        LAST_TEXT.put(id, text);
-        LAST_TICK.put(id, now);
         player.displayClientMessage(component(lines)
                 .withStyle(reasons.isEmpty() ? ChatFormatting.GREEN : ChatFormatting.GOLD), true);
-    }
-
-    static void onLogout(ServerPlayer player) {
-        LAST_TEXT.remove(player.getUUID());
-        LAST_TICK.remove(player.getUUID());
     }
 
     private static List<Reason> reasons(Villager villager) {
@@ -122,14 +98,6 @@ final class VillagerBreedHints {
             return new Line(boost ? key + ".boost" : key, VillagerBreeding.clock(villager.getAge()));
         }
         return new Line(key);
-    }
-
-    private static String signature(List<Line> lines) {
-        StringBuilder sb = new StringBuilder();
-        for (Line line : lines) {
-            sb.append(line.key).append(Arrays.toString(line.args)).append(';');
-        }
-        return sb.toString();
     }
 
     /** 理由の部分も翻訳キー。 */

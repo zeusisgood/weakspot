@@ -122,6 +122,7 @@ final class AimSpots {
             return;
         }
         GuiGraphics graphics = event.getGuiGraphics();
+        BreedHintHud.render(graphics, mc, mc.gui.leftHeight, mc.gui.rightHeight);
         float partialTicks = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         boolean gauges = PlayerRules.canUse(mc.player);
         for (AimSpotKind k : KINDS) {

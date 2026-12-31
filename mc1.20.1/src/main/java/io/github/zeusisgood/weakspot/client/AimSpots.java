@@ -11,6 +11,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ComputeFovModifierEvent;
 import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.client.gui.overlay.ForgeGui;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -128,6 +129,9 @@ final class AimSpots {
             return;
         }
         GuiGraphics graphics = event.getGuiGraphics();
+        if (mc.gui instanceof ForgeGui gui) {
+            BreedHintHud.render(graphics, mc, gui.leftHeight, gui.rightHeight);
+        }
         float partialTicks = event.getPartialTick();
         boolean gauges = PlayerRules.canUse(mc.player);
         for (AimSpotKind k : KINDS) {

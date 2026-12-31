@@ -501,6 +501,7 @@
   "weakspot.news.1.14.0": "シングルプレイで溜めが効かない不具合などを直しました",
   "weakspot.breed.line": "繁殖: %s",
   "weakspot.breed.separator": "・",
+  "weakspot.breed.item": "・%s",
   "weakspot.breed.ready": "繁殖の条件はそろっています（少し待つと始まる）",
   "weakspot.breed.no_village": "村の中にいない（ドアのある家が要る）",
   "weakspot.breed.not_season": "近くで村人が死んだため、しばらく増えない",
