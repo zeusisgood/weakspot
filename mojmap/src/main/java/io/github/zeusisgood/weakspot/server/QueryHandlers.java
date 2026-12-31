@@ -1,5 +1,6 @@
 package io.github.zeusisgood.weakspot.server;
 
+import io.github.zeusisgood.weakspot.PlayerRules;
 import io.github.zeusisgood.weakspot.common.HitKind;
 import java.util.EnumMap;
 import java.util.Map;
@@ -29,6 +30,9 @@ public final class QueryHandlers {
 
     /** サーバーのスレッドで呼ぶ。 */
     public static void onQuery(ServerPlayer player, HitKind kind, long target) {
+        if (!PlayerRules.canUse(player)) {
+            return;
+        }
         Handler handler = HANDLERS.get(kind);
         if (handler != null) {
             handler.onQuery(player, target);
