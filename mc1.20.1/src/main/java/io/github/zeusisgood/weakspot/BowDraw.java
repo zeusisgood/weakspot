@@ -1,9 +1,8 @@
 package io.github.zeusisgood.weakspot;
 
+import com.google.common.collect.MapMaker;
 import io.github.zeusisgood.weakspot.common.BowMath;
-import java.util.Collections;
 import java.util.Map;
-import java.util.WeakHashMap;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -50,13 +49,13 @@ public final class BowDraw {
                     fullTicks(entity, stack)));
 
     /** 引き始めと、矢を放ったときに 0 に戻す。 */
-    private static final Map<LivingEntity, Integer> OVERCHARGE = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<LivingEntity, Integer> OVERCHARGE = new MapMaker().weakKeys().makeMap();
 
     /** 1 ヒット分を割合で直したときの端数（BowMath.scaledHitTicks）。引き始めに 0 に戻す。 */
-    private static final Map<LivingEntity, Integer> CARRY = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<LivingEntity, Integer> CARRY = new MapMaker().weakKeys().makeMap();
 
     /** サーバー。放った tick も覚え、同じ tick に出た矢・トライデント・花火に掛ける。tick の終わりに捨てる。 */
-    private static final Map<LivingEntity, Loose> LOOSED = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<LivingEntity, Loose> LOOSED = new MapMaker().weakKeys().makeMap();
 
     private static final class Loose {
         final double multiplier;
@@ -178,7 +177,7 @@ public final class BowDraw {
             used += added;
         }
         Integer hits = OVERCHARGE.remove(player);
-        if (hits == null || hits <= 0 || used < full) {
+        if (hits == null || hits <= 0 || used < full || !PlayerRules.canUse(player)) {
             return;
         }
         if (stack.getItem() instanceof TridentItem) {
@@ -227,7 +226,7 @@ public final class BowDraw {
             event.setCharge(event.getCharge() + BowMath.addedTicks(event.getCharge(), ticks));
         }
         Integer hits = OVERCHARGE.remove(player);
-        if (hits != null && hits > 0 && !player.level().isClientSide) {
+        if (hits != null && hits > 0 && !player.level().isClientSide && PlayerRules.canUse(player)) {
             LOOSED.put(player, new Loose(BowMath.overchargeMultiplier(hits), player.level().getGameTime()));
         }
     }
@@ -245,6 +244,9 @@ public final class BowDraw {
             return;
         }
         stack.removeTagKey(CROSSBOW_OVERCHARGE);
+        if (!PlayerRules.canUse(player)) {
+            return;
+        }
         LOOSED.put(player, new Loose(BowMath.overchargeMultiplier(hits), player.level().getGameTime()));
     }
 

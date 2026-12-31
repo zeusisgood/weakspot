@@ -86,9 +86,10 @@ public final class AnimalTargets {
         if (!isTarget(player, target, settings)) {
             return;
         }
-        boolean active = world.isRemote
+        // 繁殖ヒントを読めるように、タイマーがなくても取引画面を開かない（しゃがまなければ開く）
+        boolean active = target instanceof EntityVillager || (world.isRemote
                 ? WeakSpotMod.proxy.animalWeakSpotActive(target.getEntityId())
-                : AnimalHits.hasActiveTimer(target, settings);
+                : AnimalHits.hasActiveTimer(target, settings));
         if (active) {
             event.setCanceled(true);
             event.setCancellationResult(EnumActionResult.SUCCESS);

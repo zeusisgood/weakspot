@@ -4,6 +4,7 @@ import io.github.zeusisgood.weakspot.PlayerRules;
 import io.github.zeusisgood.weakspot.WeakSpotMod;
 import io.github.zeusisgood.weakspot.common.HitBudget;
 import io.github.zeusisgood.weakspot.common.HitKind;
+import io.github.zeusisgood.weakspot.common.RequestLimit;
 import io.github.zeusisgood.weakspot.config.SyncedSettings;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -16,17 +17,26 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** ヒット通知の共通の前置き（論理サーバー）。種類ごとの条件（弓を引いているか、など）は、各 *Hits に残す。 */
+/** ヒット通知と要求の共通の前置き（論理サーバー）。種類ごとの条件（弓を引いているか、など）は、各 *Hits に残す。 */
 @Mod.EventBusSubscriber(modid = WeakSpotMod.MODID)
 public final class HitGate {
 
     /** ready / mark を使う種類だけ。 */
     private static final Map<HitKind, Map<UUID, HitBudget>> BUDGETS = new EnumMap<>(HitKind.class);
 
+    private static final Map<RequestLimit, Map<UUID, HitBudget>> REQUESTS = new EnumMap<>(RequestLimit.class);
+
     private HitGate() {
     }
 
-    /** プレイヤーの一時オフ・種類ごとのオフも見る。観戦モードは受け付けない（クリエイティブは受け付ける）。 */
+    /** 通らなければ、要求を黙って捨てる（返事を送らない）。 */
+    public static boolean request(ServerPlayer player, RequestLimit request) {
+        return REQUESTS.computeIfAbsent(request, r -> new HashMap<>())
+                .computeIfAbsent(player.getUUID(), id -> new HitBudget())
+                .tryUse(player.server.getTickCount(), request.interval);
+    }
+
+    /** プレイヤーの一時オフ・種類ごとのオフも見る。アドベンチャーと観戦は受け付けない（クリエイティブは受け付ける。理由は PlayerRules）。 */
     static boolean allowed(ServerPlayer player, HitKind kind) {
         return SyncedSettings.server().enabled(kind) && ServerSwitches.isEnabled(player, kind)
                 && PlayerRules.canUse(player);
@@ -96,6 +106,9 @@ public final class HitGate {
             for (Map<UUID, HitBudget> budgets : BUDGETS.values()) {
                 budgets.remove(player.getUUID());
             }
+            for (Map<UUID, HitBudget> budgets : REQUESTS.values()) {
+                budgets.remove(player.getUUID());
+            }
         }
         ServerStats.forget(player, leave);
         ServerBoostTracker.forget(player, leave);
@@ -111,10 +124,6 @@ public final class HitGate {
         if (leave == Leave.LOGOUT) {
             ServerSwitches.forgetOnLogout(player);
             MiningRewards.forgetOnLogout(player);
-            VersionCheck.forgetOnLogout(player);
-            if (player instanceof ServerPlayer serverPlayer) {
-                VillagerBreedHints.onLogout(serverPlayer);
-            }
         }
     }
 }

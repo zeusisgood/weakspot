@@ -42,9 +42,9 @@ public class WeakSpotMod {
 
     public static final String MODID = "weakspot";
     public static final String NAME = "Weak Spot Mining";
-    public static final String VERSION = "1.13.8";
+    public static final String VERSION = "1.14.0";
     /** Maven の書式。 */
-    public static final String ACCEPTED_VERSIONS = "[1.13,1.14)";
+    public static final String ACCEPTED_VERSIONS = "[1.14,1.15)";
     public static final String UPDATE_JSON = "https://raw.githubusercontent.com/zeusisgood/weakspot/main/update.json";
 
     public static SimpleNetworkWrapper network;
@@ -81,7 +81,6 @@ public class WeakSpotMod {
 
     @Mod.EventHandler
     public void serverStarting(FMLServerStartingEvent event) {
-        WeakSpotConfig.migrate();
         SyncedSettings.invalidateServer();
         event.registerServerCommand(new WeakSpotCommand());
     }
@@ -95,8 +94,6 @@ public class WeakSpotMod {
 
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
-        // クライアントだけで遊ぶ（サーバーを立てない）ときも、ワールドに入る前に移す
-        WeakSpotConfig.migrate();
         WeakSpotConfig.warnIfMisconfigured();
         proxy.init();
     }

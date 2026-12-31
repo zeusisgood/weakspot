@@ -9,11 +9,8 @@ import io.github.zeusisgood.weakspot.network.TargetMessage;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import io.github.zeusisgood.weakspot.WeakSpotMod;
-import io.github.zeusisgood.weakspot.network.HelloMessage;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
-import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -30,9 +27,6 @@ public class ClientProxy extends CommonProxy {
         });
         NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class,
                 event -> BugCommand.register(event.getDispatcher()));
-        // サーバーが版を知るため（NeoForge は相手の Mod の版を教えてくれない）
-        NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingIn.class,
-                event -> WeakSpotMod.network.sendToServer(new HelloMessage()));
         container.registerExtensionPoint(IConfigScreenFactory.class,
                 (modContainer, parent) -> WeakSpotGuiFactory.createConfigGui(parent));
     }

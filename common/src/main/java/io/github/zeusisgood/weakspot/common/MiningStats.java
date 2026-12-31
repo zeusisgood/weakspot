@@ -92,20 +92,12 @@ public final class MiningStats {
         return savedTicks / 20.0;
     }
 
-    /** 近接は meleeHits（古いワールドは critHits）。 */
     public static String saveKey(HitKind kind) {
         return kind == HitKind.MINING ? "hits" : kind.key() + "Hits";
     }
 
-    /** 新しいキーがないときだけ読む、古い版のキー。なければ null。 */
-    public static String legacySaveKey(HitKind kind) {
-        return kind == HitKind.MELEE ? "critHits" : null;
-    }
-
     /** 保存先（各版の NBT）。ないキーの getLong / getDouble は 0。 */
     public interface Store {
-        boolean has(String key);
-
         long getLong(String key);
 
         double getDouble(String key);
@@ -142,12 +134,7 @@ public final class MiningStats {
         stats.targetBest = in.getLong("targetBest");
         stats.targetRounds = in.getLong("targetRounds");
         for (HitKind kind : HitKind.values()) {
-            String key = saveKey(kind);
-            String legacy = legacySaveKey(kind);
-            if (!in.has(key) && legacy != null) {
-                key = legacy;
-            }
-            stats.setCount(kind, in.getLong(key));
+            stats.setCount(kind, in.getLong(saveKey(kind)));
         }
         return stats;
     }

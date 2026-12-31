@@ -1,6 +1,8 @@
 package io.github.zeusisgood.weakspot.network;
 
 import io.github.zeusisgood.weakspot.common.HitKind;
+import io.github.zeusisgood.weakspot.common.RequestLimit;
+import io.github.zeusisgood.weakspot.server.HitGate;
 import io.github.zeusisgood.weakspot.server.QueryHandlers;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.util.math.BlockPos;
@@ -54,7 +56,11 @@ public class QueryMessage implements IMessage {
             if (kind == null) {
                 return null;
             }
-            return ServerThread.run(ctx, player -> QueryHandlers.onQuery(player, kind, target));
+            return ServerThread.run(ctx, player -> {
+                if (HitGate.request(player, RequestLimit.QUERY)) {
+                    QueryHandlers.onQuery(player, kind, target);
+                }
+            });
         }
     }
 }

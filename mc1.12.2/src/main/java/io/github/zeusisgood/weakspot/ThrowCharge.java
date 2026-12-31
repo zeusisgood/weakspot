@@ -1,8 +1,7 @@
 package io.github.zeusisgood.weakspot;
 
-import java.util.Collections;
+import com.google.common.collect.MapMaker;
 import java.util.Map;
-import java.util.WeakHashMap;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
@@ -42,7 +41,7 @@ public final class ThrowCharge {
 
     /** 上限なし（ヒットで溜めるときは max に 0 を渡す）。 */
     public static final HeldCharge CHARGES = new HeldCharge(ThrowCharge::isThrowable);
-    private static final Map<EntityLivingBase, Thrown> THROWN = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<EntityLivingBase, Thrown> THROWN = new MapMaker().weakKeys().makeMap();
 
     private ThrowCharge() {
     }
@@ -67,7 +66,8 @@ public final class ThrowCharge {
     @SubscribeEvent
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
         EntityPlayer player = event.getEntityPlayer();
-        if (event.getHand() != EnumHand.MAIN_HAND || !isThrowable(event.getItemStack())) {
+        if (event.getHand() != EnumHand.MAIN_HAND || !isThrowable(event.getItemStack())
+                || !PlayerRules.canUse(player)) {
             return;
         }
         double amount = CHARGES.take(player);

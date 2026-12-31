@@ -46,17 +46,19 @@ final class StatsScreen extends Screen {
         StatsTab.receive(newSession, newTotal);
     }
 
-    /** 前のワールドの数字を出さないように、届くまでは空欄にする。 */
+    /**
+     * 前のワールドの数字を出さないように、届くまでは空欄にする。統計をもらうのは開いたときだけ（init はウィンドウの
+     * リサイズでも呼ばれ、要求がサーバーの頻度制限で落ちると空欄のままになるため）。
+     */
     static void open(Minecraft mc) {
         StatsTab.forget();
+        WeakSpotMod.network.sendToServer(new StatsRequestMessage(false));
         mc.setScreen(new StatsScreen());
     }
 
-    /** 設定画面から戻ったときにも呼ばれるので、そのたびに統計をもらい直し、設定の値も読み直す。 */
+    /** 設定画面から戻ったときにも呼ばれるので、そのたびに設定の値を読み直す。 */
     @Override
     protected void init() {
-        WeakSpotMod.network.sendToServer(new StatsRequestMessage(false));
-
         top = Math.max(6, height / 2 - 124);
         bottom = Math.min(height - 28, top + 226);
         int center = width / 2;

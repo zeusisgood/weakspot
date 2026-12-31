@@ -25,13 +25,10 @@ import org.apache.logging.log4j.LogManager;
 
 /**
  * [サーバー] はサーバーの値が正で、ログイン時と変更時にクライアントへ送る（SyncedSettings）。
- * クライアントは接続中、自分の [サーバー] の値を使わない。項目の名前は、カテゴリを分ける前（general）と同じ。
+ * クライアントは接続中、自分の [サーバー] の値を使わない。
  */
 @Config(modid = WeakSpotMod.MODID, category = "")
 public final class WeakSpotConfig {
-
-    @Config.Comment("共通")
-    public static final General general = new General();
 
     @Config.Comment("サーバーの値が使われる設定")
     public static final ServerConfig server = new ServerConfig();
@@ -39,71 +36,12 @@ public final class WeakSpotConfig {
     @Config.Comment("各プレイヤーの設定")
     public static final ClientConfig client = new ClientConfig();
 
-    /** カテゴリを分ける前の設定ファイルを見分けるため、configVersion だけを置く。 */
-    public static final class General {
-
-        @Config.Comment("[内部] 設定ファイルの移行の済んだ版。書き換えないでください")
-        public int configVersion = 0;
-
-        General() {
-        }
-    }
-
     private WeakSpotConfig() {
     }
 
     /** 統計画面などから [クライアント] の値を書き換えた後に呼ぶ（Forge の設定画面と同じ値になる）。 */
     public static void save() {
         ConfigManager.sync(WeakSpotMod.MODID, Config.Type.INSTANCE);
-    }
-
-    /**
-    * 古い版で作った weakspot.cfg を 1 回だけ移行する（何度呼んでもよい）。値は Configuration の Property に書いてから
-    * ConfigManager.sync でフィールドへ読み込む（preInit から init の間の sync はファイルの値でフィールドを上書きする「読み込み」
-    * なので、フィールドに書いてから保存することはできない）。
-    * 6: 今の設定にない項目を、ファイルから消す（Forge は自分では消さない）。
-    * 7: general に並んでいた項目を、server / client の下のカテゴリへ移す。今の設定にない項目は消す（6 を含む）。
-    */
-    public static void migrate() {
-        if (general.configVersion >= 7) {
-            return;
-        }
-        Configuration cfg = configuration();
-        if (cfg == null) {
-            return;
-        }
-        moveToCategories(cfg);
-        Property version = cfg.getCategory("general").get("configVersion");
-        if (version != null) {
-            version.set(7);
-        }
-        ConfigManager.sync(WeakSpotMod.MODID, Config.Type.INSTANCE);
-        general.configVersion = 7;
-    }
-
-    /** 移した先にもう項目があれば値だけを書き、なければ項目ごと移す。今の設定にない項目は消す。configVersion は general に残す。 */
-    static void moveToCategories(Configuration cfg) {
-        ConfigCategory old = cfg.getCategory("general");
-        for (String key : new ArrayList<>(old.keySet())) {
-            if ("configVersion".equals(key)) {
-                continue;
-            }
-            Property from = old.remove(key);
-            Setting setting = setting(key);
-            if (setting == null) {
-                LogManager.getLogger(WeakSpotMod.MODID).info("weakspot.cfg: removed the unused setting {}", key);
-                continue;
-            }
-            ConfigCategory target = cfg.getCategory(setting.category);
-            Property to = target.get(key);
-            if (to == null) {
-                target.put(key, from);
-            } else if (from.isList()) {
-                to.set(from.getStringList());
-            } else {
-                to.set(from.getString());
-            }
-        }
     }
 
     /** category は weakspot.cfg のカテゴリ（例: server.mining）。 */

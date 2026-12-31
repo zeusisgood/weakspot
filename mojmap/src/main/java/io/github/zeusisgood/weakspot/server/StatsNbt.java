@@ -25,11 +25,6 @@ final class StatsNbt {
     private static MiningStats.Store store(CompoundTag tag) {
         return new MiningStats.Store() {
             @Override
-            public boolean has(String key) {
-                return tag.contains(key);
-            }
-
-            @Override
             public long getLong(String key) {
                 return tag.getLong(key);
             }

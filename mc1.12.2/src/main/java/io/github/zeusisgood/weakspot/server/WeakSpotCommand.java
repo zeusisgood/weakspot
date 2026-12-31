@@ -39,7 +39,8 @@ public final class WeakSpotCommand extends CommandBase {
 
     @Override
     public String getUsage(ICommandSender sender) {
-        return "weakspot.command.usage";
+        return sender.canUseCommand(ADMIN_LEVEL, getName()) ? "weakspot.command.usage"
+                : "weakspot.command.usage.everyone";
     }
 
     @Override
@@ -48,10 +49,16 @@ public final class WeakSpotCommand extends CommandBase {
         return 0;
     }
 
+    /** 既定の判定（canUseCommand）は、レベルが 0 でも tell などを除いて非 OP を弾くので、だれにでも許す。 */
+    @Override
+    public boolean checkPermission(MinecraftServer server, ICommandSender sender) {
+        return true;
+    }
+
     @Override
     public void execute(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
         if (args.length == 0) {
-            sender.sendMessage(new TextComponentTranslation("weakspot.command.usage"));
+            sender.sendMessage(new TextComponentTranslation(getUsage(sender)));
             return;
         }
         String sub = args[0];
@@ -84,7 +91,7 @@ public final class WeakSpotCommand extends CommandBase {
         } else {
             ServerStats.resetTotal(player);
             Leaderboard.update(player);
-            sender.sendMessage(new TextComponentTranslation("weakspot.command.reset", player.getName()));
+            notifyCommandListener(sender, this, "weakspot.command.reset", player.getName());
         }
     }
 
@@ -119,13 +126,13 @@ public final class WeakSpotCommand extends CommandBase {
     }
 
     /** 設定画面で変えたときと同じく、全員に設定を送り直す。 */
-    private static void reload(ICommandSender sender) throws CommandException {
+    private void reload(ICommandSender sender) throws CommandException {
         if (!WeakSpotConfig.reloadFromFile()) {
             throw new CommandException("weakspot.command.reload.failed");
         }
         SettingsSync.resendToAll();
         WeakSpotConfig.warnIfMisconfigured();
-        sender.sendMessage(new TextComponentTranslation("weakspot.command.reload"));
+        notifyCommandListener(sender, this, "weakspot.command.reload");
     }
 
     private static void showStats(ICommandSender sender, EntityPlayerMP player) {
@@ -152,13 +159,14 @@ public final class WeakSpotCommand extends CommandBase {
     @Override
     public List<String> getTabCompletions(MinecraftServer server, ICommandSender sender, String[] args,
                                           @Nullable BlockPos targetPos) {
+        boolean admin = sender.canUseCommand(ADMIN_LEVEL, getName());
         if (args.length == 1) {
-            return getListOfStringsMatchingLastWord(args, ALL_SUBCOMMANDS);
+            return getListOfStringsMatchingLastWord(args, admin ? ALL_SUBCOMMANDS : Collections.singletonList("top"));
         }
         if (args.length == 2 && args[0].equals("top")) {
             return getListOfStringsMatchingLastWord(args, "mining", "combo", "target", "total");
         }
-        if (args.length == 2 && SUBCOMMANDS.contains(args[0])) {
+        if (admin && args.length == 2 && SUBCOMMANDS.contains(args[0])) {
             return getListOfStringsMatchingLastWord(args, server.getOnlinePlayerNames());
         }
         return Collections.emptyList();

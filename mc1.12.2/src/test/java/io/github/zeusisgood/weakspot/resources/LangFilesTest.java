@@ -5,9 +5,6 @@ import static org.junit.Assert.assertTrue;
 import io.github.zeusisgood.weakspot.common.HitKind;
 import io.github.zeusisgood.weakspot.common.SettingGroups;
 import io.github.zeusisgood.weakspot.config.WeakSpotConfig;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -16,7 +13,6 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Stream;
 import org.junit.Test;
 
 /** 翻訳の抜け（片方の言語だけにあるキー、設定の説明、種類の名前、コードが使うキー）を見つける。 */
@@ -176,18 +172,10 @@ public class LangFilesTest {
 
     /** コードに文字列でそのまま書いた翻訳キー（"weakspot.xxx"。後ろに + で続きを足すものは除く）が、翻訳にある。 */
     @Test
-    public void keysWrittenInTheCodeExist() throws IOException {
+    public void keysWrittenInTheCodeExist() {
         Pattern literal = Pattern.compile("\"(weakspot\\.[A-Za-z0-9_.]*[A-Za-z0-9_])\"(\\s*\\+)?");
         Set<String> missing = new TreeSet<>();
-        List<java.nio.file.Path> sources;
-        sources = new java.util.ArrayList<>();
-        for (String root : new String[] {ResourceFiles.MC + "src/main/java", "common/src/main/java",
-                "mc1.20.1/src/main/java", "mc1.21.1/src/main/java", "mojmap/src/main/java"}) {
-            try (Stream<java.nio.file.Path> walk = Files.walk(Paths.get(root))) {
-                walk.filter(p -> p.toString().endsWith(".java")).forEach(sources::add);
-            }
-        }
-        for (java.nio.file.Path source : sources) {
+        for (java.nio.file.Path source : ResourceFiles.mainSources()) {
             Matcher m = literal.matcher(ResourceFiles.read(source.toString()));
             while (m.find()) {
                 if (m.group(2) == null && !EN.containsKey(m.group(1))) {
@@ -205,9 +193,8 @@ public class LangFilesTest {
         List<String> bad = new ArrayList<>();
         for (Map<String, String> entries : java.util.Arrays.asList(EN, JA)) {
             entries.forEach((key, value) -> {
-                if ((key.startsWith("weakspot.version.") || key.startsWith("weakspot.breed.")
-                        || key.startsWith("weakspot.milestone.broadcast.") || key.startsWith("weakspot.welcome.")
-                        || key.equals("weakspot.target.updateGift"))
+                if ((key.startsWith("weakspot.breed.") || key.startsWith("weakspot.milestone.broadcast.")
+                        || key.startsWith("weakspot.welcome.") || key.equals("weakspot.target.updateGift"))
                         && format.matcher(value).find()) {
                     bad.add(key + "=" + value);
                 }

@@ -52,9 +52,7 @@ public final class MeleeHits {
     static void forget(EntityPlayer player, HitGate.Leave leave) {
         if (leave == HitGate.Leave.LOGOUT) {
             REPAIR_CARRY.remove(player.getUniqueID());
-            MeleeCharge.CHARGES.clear(player);
-        } else if (leave == HitGate.Leave.DIMENSION) {
-            MeleeCharge.CHARGES.clear(player);
         }
+        MeleeCharge.CHARGES.clear(player);
     }
 }

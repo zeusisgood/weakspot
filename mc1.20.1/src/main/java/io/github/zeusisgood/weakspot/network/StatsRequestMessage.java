@@ -1,6 +1,8 @@
 package io.github.zeusisgood.weakspot.network;
 
 import io.github.zeusisgood.weakspot.WeakSpotMod;
+import io.github.zeusisgood.weakspot.common.RequestLimit;
+import io.github.zeusisgood.weakspot.server.HitGate;
 import io.github.zeusisgood.weakspot.server.ServerStats;
 import io.netty.buffer.ByteBuf;
 import net.minecraftforge.network.NetworkEvent;
@@ -31,6 +33,9 @@ public class StatsRequestMessage extends Message {
     void handle(NetworkEvent.Context ctx) {
         boolean reset = this.reset;
         ServerThread.run(ctx, player -> {
+            if (!HitGate.request(player, RequestLimit.STATS)) {
+                return;
+            }
             if (reset) {
                 ServerStats.resetTotal(player);
             }

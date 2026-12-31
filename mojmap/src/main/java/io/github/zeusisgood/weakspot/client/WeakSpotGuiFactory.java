@@ -20,7 +20,7 @@ import net.minecraft.network.chat.Component;
 
 /**
  * 設定画面（Mod の一覧の「設定」と、統計画面の「設定画面を開く」）。ファイルのカテゴリ（server / client）ではなく、
- * 種類・用途のまとめ（SettingGroups）で組む（1.12.2 版と同じ並び）。Forge の標準の設定画面は、ファイルの
+ * 種類・用途のまとめ（SettingGroups）で組む（1.12.2 版と同じ並び）。標準の設定画面は、ファイルの
  * カテゴリのままの並びになるので使わない。値は「完了」でフィールドに書き、ファイルへ保存する（サーバーの項目も）。
  */
 public final class WeakSpotGuiFactory {

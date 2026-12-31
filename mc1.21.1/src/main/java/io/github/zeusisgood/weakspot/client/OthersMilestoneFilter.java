@@ -19,6 +19,11 @@ public final class OthersMilestoneFilter {
 
     @SubscribeEvent
     public static void onChat(ClientChatReceivedEvent event) {
+        if (event instanceof ClientChatReceivedEvent.System system && system.isOverlay()
+                && BreedHintHud.onOverlayMessage(event.getMessage())) {
+            event.setCanceled(true);
+            return;
+        }
         if (!WeakSpotConfig.client.combo.showOthersMilestones && isBroadcast(event.getMessage())) {
             event.setCanceled(true);
         }

@@ -1,9 +1,8 @@
 package io.github.zeusisgood.weakspot;
 
+import com.google.common.collect.MapMaker;
 import io.github.zeusisgood.weakspot.common.BowMath;
-import java.util.Collections;
 import java.util.Map;
-import java.util.WeakHashMap;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.projectile.EntityArrow;
@@ -28,9 +27,9 @@ public final class BowDraw {
     private static final UseTimeCut CUT = new UseTimeCut(stack -> stack.getItem() instanceof ItemBow,
             (stack, duration, ticks) -> BowMath.addedTicks(stack.getMaxItemUseDuration() - duration, ticks));
     /** 引き始めと、矢を放ったときに 0 に戻す。 */
-    private static final Map<EntityLivingBase, Integer> OVERCHARGE = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<EntityLivingBase, Integer> OVERCHARGE = new MapMaker().weakKeys().makeMap();
     /** サーバー。放った tick も覚え、同じ tick に出た矢に掛ける。 */
-    private static final Map<EntityLivingBase, Loose> LOOSED = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<EntityLivingBase, Loose> LOOSED = new MapMaker().weakKeys().makeMap();
 
     private static final class Loose {
         final double multiplier;
@@ -99,7 +98,7 @@ public final class BowDraw {
             event.setCharge(event.getCharge() + BowMath.addedTicks(event.getCharge(), ticks));
         }
         Integer hits = OVERCHARGE.remove(player);
-        if (hits != null && hits > 0 && !player.world.isRemote) {
+        if (hits != null && hits > 0 && !player.world.isRemote && PlayerRules.canUse(player)) {
             LOOSED.put(player, new Loose(BowMath.overchargeMultiplier(hits), player.world.getTotalWorldTime()));
         }
     }

@@ -1,5 +1,6 @@
 package io.github.zeusisgood.weakspot.client;
 
+import io.github.zeusisgood.weakspot.PlayerRules;
 import io.github.zeusisgood.weakspot.common.HitKind;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -26,7 +27,7 @@ final class EnchantSpot extends ScreenSpotKind {
     @Override
     boolean eligible(Minecraft mc, Screen gui) {
         return gui instanceof EnchantmentScreen && KindSwitches.isEnabled(HitKind.ENCHANT)
-                && ClientSettings.get().enabled(HitKind.ENCHANT) && mc.player != null && !mc.player.isSpectator();
+                && ClientSettings.get().enabled(HitKind.ENCHANT) && mc.player != null && PlayerRules.canUse(mc.player);
     }
 
     @Override

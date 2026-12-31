@@ -1,8 +1,7 @@
 package io.github.zeusisgood.weakspot;
 
-import java.util.Collections;
+import com.google.common.collect.MapMaker;
 import java.util.Map;
-import java.util.WeakHashMap;
 import java.util.function.Predicate;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.item.ItemStack;
@@ -11,7 +10,8 @@ import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
 /**
  * ヒットの時点では残り時間（非公開のフィールド）を直接変えず、縮める tick 数をプレイヤーごとに覚えておき、次の tick の
  * LivingEntityUseItemEvent.Tick（setDuration）で減らす。使い始めたら（Start）捨てる。
- * シングルプレイではクライアントとサーバーのプレイヤーが別のオブジェクトなので、同じ表で別々に持てる。
+ * 表は同じオブジェクトか（==）で比べるので、シングルプレイでもクライアントとサーバーのプレイヤーを別々に持てる
+ * （Entity.equals は entity id を比べ、両側で同じ id になる）。
  */
 public final class UseTimeCut {
 
@@ -21,7 +21,7 @@ public final class UseTimeCut {
     }
 
     /** クライアントとサーバーのスレッドの両方から触る。 */
-    private final Map<EntityLivingBase, Integer> pending = Collections.synchronizedMap(new WeakHashMap<>());
+    private final Map<EntityLivingBase, Integer> pending = new MapMaker().weakKeys().makeMap();
     private final Predicate<ItemStack> target;
     private final Limit limit;
 

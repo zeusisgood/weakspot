@@ -38,7 +38,7 @@ Fortnite の「弱点（クリティカル）」採掘を Minecraft に持ち込
 - 仕様書を書いた変更は、文書だけでも版を上げ、版の番号と仕様書の番号を揃える。仕様書のない文書の手直し（コードのコメントだけの修正を含む）は版を上げない。
 - 1.12.2 は `@Mod` の `acceptableRemoteVersions` = `WeakSpotMod.ACCEPTED_VERSIONS`、1.20.1・1.21.1 は `Network.PROTOCOL`（マイナーの番号）で同じマイナー同士を接続可能にする。マイナーを上げたら両方を書き換え、`CHANGELOG.md`（と README の「最近の更新」）に旧マイナーとは接続できないことを書く。
 - jar の名前と配布サイトの表示名の形（`weakspot-1.12.2-forge-<版>.jar`・`Weak Spot Mining <版> for MC 1.12.2 (Forge)`）は `doc/development.md` の「版の表記」。Mod の版はこの節の規則だけで決め、Minecraft の版と数字が重なるかは考えない。
-- 現行は **1.13.8**、範囲は `"[1.13,1.14)"`（1.20.1・1.21.1 の `PROTOCOL` は `"1.13"`）。
+- 現行は **1.14.0**、範囲は `"[1.14,1.15)"`（1.20.1・1.21.1 の `PROTOCOL` は `"1.14"`）。
 - タグと GitHub Release は、`main` に取り込まれたあとに Actions が作る。Claude はタグを付けない。
 
 ## リリース
@@ -63,13 +63,13 @@ Fortnite の「弱点（クリティカル）」採掘を Minecraft に持ち込
 - `common/`（リポジトリ直下）は Minecraft に依存しない純粋な計算だけ（MC クラスを持ち込まない。1.12.2 版を残す限り Java 8 の書き方）。どの版でも同じものを使うので、版に依存しない処理はここに書く。単体テストはここと `compat/`・`config/` の golden テスト。`resources/` のテストはファイルの揃い具合: `LangFilesTest`（日英のキーの一致、設定の全項目に説明、全種類に名前、コードの翻訳キーが翻訳にある）と `ReleaseFilesTest`。`config/SettingNamesTest`（1.12.2 と `mojmap/` に同じ中身）は、自分の版の設定の名前が正本 `common/settings.txt` と一致するかを確かめる（翻訳を確かめるのは 1.12.2 だけなので、名前が揃っていれば 3 つの版の分を見たことになる）。
 - `client/` は `@EventBusSubscriber(value = Side.CLIENT)`（1.20.1・1.21.1 は `value = Dist.CLIENT`）。パケットのハンドラーは専用サーバーでも読み込まれるので、クライアント行きのパケットは `proxy.onXxx` 経由でクライアントのクラスに触る（全部の版）。
 - ヒット判定は `RenderWorldLastEvent`（1.20.1・1.21.1 は `RenderLevelStageEvent` の `AFTER_WEATHER`）で**毎フレーム**（tick 単位だと素早い照準移動を取りこぼす）。
-- パッチの版の違いは `server/VersionCheck` が本人とオペレーターに知らせるだけ。相手のクライアントの版は、1.12.2 は Forge が受け取った Mod の一覧、1.20.1・1.21.1 は接続直後にクライアントが送る `HelloMessage` で、`VersionCheck` が知る。
+- 生き物をキーにした表は、Guava の `MapMaker().weakKeys()`（同じオブジェクトかで比べる）を使う。`WeakHashMap` は `Entity.equals`（entity id の比較）で比べるので、シングルプレイでクライアント側とサーバー側が同じエントリを共有してしまう（`EntityMapsTest` が見つける）。
 - **サーバーはクライアントから来た数を正にしない**（コンボの数・当てた位置などは比べる・確かめるのに使うだけ）。不正対策の方針（どこまで塞ぐか）は `doc/architecture.md` の「クライアントを信じる範囲」。
 - クライアントから来た座標・生き物は、`server/Reach`（読み込み済みか → 届く距離の属性 + 16）で確かめてから読む（読み込まれていない座標を読むと、チャンクの読み込み・生成が走る。採掘の掘り始めのように、バニラのパケットから来るイベントの座標も、ローダーがバニラの確認より前に出すことがあるので確かめる）。
 - 統計の保存（NBT のキー）は `common/MiningStats.save` / `load` が正本。各版の `ServerStats` は受け渡すだけ。キーの名前を変えない。
 - **HUD に図形を描くときは `HudSpot.beginOverlay` / `endOverlay` を使う**（カリングを切らないと塗りが消える）。GUI の上（`DrawScreenEvent.Post`）に文字や図形を描くときは、ライティングを切ってから描き、終わったら戻す（コンテナ画面は有効のまま来る。1.11.4、`ScreenSpots`）。1.20.1・1.21.1 は HUD が `RenderGuiEvent.Post`、GUI の上が `ScreenEvent.Render.Post` で、図形は `client/Draw`（頂点は `GuiGraphics` の pose を掛ける）。1.20.1 の tick のイベントは `TickEvent`（`phase` で前後を分ける）、通信は `SimpleChannel`。
 - 画面の文字列は `lang/en_us.json` と `lang/ja_jp.json` の両方に足す（読みやすさのため 1 行に 1 つの `"キー": "値"`。改行は JSON の `\n`（`\\n` と書かない）。1.12.2 の `.lang` はビルドのときに作る（改行は `\` と `n` の 2 文字にする）。1.20.1・1.21.1 は json をそのまま使う。同じキーの 2 回目は `LangFilesTest` が見つける）。チャットの頭は日英とも `[WeakSpot]`。画面に出る文（案内・チャット・結果の板）は敬語で、体言止めにしない（ガイドの本は 1 ページの字数が限られるので短い書き方でよい）。
-- **サーバーからプレイヤーに送る文は翻訳キーで送る**（`TextComponentTranslation`、1.20.1・1.21.1 は `Component.translatable`。新しいキーはマイナーで足す）。翻訳の値は `%s` / `%1$s` の形だけ（`LangFilesTest` が `weakspot.version.*`・`weakspot.breed.*`・`weakspot.milestone.broadcast.*`・`weakspot.welcome.*`・`weakspot.target.updateGift` を確かめる。新しい種類の文を足したら、テストの対象にも足す）。
+- **サーバーからプレイヤーに送る文は翻訳キーで送る**（`TextComponentTranslation`、1.20.1・1.21.1 は `Component.translatable`。新しいキーはマイナーで足す）。翻訳の値は `%s` / `%1$s` の形だけ（`LangFilesTest` が `weakspot.breed.*`・`weakspot.milestone.broadcast.*`・`weakspot.welcome.*`・`weakspot.target.updateGift` を確かめる。新しい種類の文を足したら、テストの対象にも足す）。
 - 画面・チャットに数字を出すときは `String.format(Locale.ROOT, …)` を使う（地域の指定がないと OS の言語の書式になり、ゲームの言語と食い違う）。
 - 共通の部品があるものは、それを使う。一覧は `doc/architecture.md` の「共通の部品」。
 - **ヒットの間隔は `common/HitBudget`**（設定の間隔ごとに 1 回分戻り、4 回分まで貯められる。1.11.6。全種類が `HitGate.ready` / `mark` / `take` で使う）。最後に受け付けた tick との比較を新しく書かない（ラグでまとめて届いた正しいヒットを落とす）。
@@ -81,10 +81,9 @@ Fortnite の「弱点（クリティカル）」採掘を Minecraft に持ち込
 
 ### 設定の約束事
 
-- `@Config`（`config/weakspot.cfg`）。カテゴリは 2 段（1.10.0）: `server`（`ServerConfig`）／`client`（`ClientConfig`）→ 種類・用途の入れ子のクラス。コードからは `WeakSpotConfig.server.mining.boostMultiplier` の形で読む。**項目の名前は変えない**（カテゴリを移すときは `configVersion` を上げて `WeakSpotConfig.migrate` で移す）。新しい種類の項目は、その種類のカテゴリに。名前から探すときは `WeakSpotConfig.setting(名前)`。コメントの先頭に `[サーバー]` / `[クライアント]` を書き、版の注記は書かない。
+- `@Config`（`config/weakspot.cfg`）。カテゴリは 2 段（1.10.0）: `server`（`ServerConfig`）／`client`（`ClientConfig`）→ 種類・用途の入れ子のクラス。コードからは `WeakSpotConfig.server.mining.boostMultiplier` の形で読む。**項目の名前は変えない**。設定のカテゴリは移さない（移すと値は既定値に戻るので、マイナーで告知する）。新しい種類の項目は、その種類のカテゴリに。名前から探すときは `WeakSpotConfig.setting(名前)`。コメントの先頭に `[サーバー]` / `[クライアント]` を書き、版の注記は書かない。
 - `[サーバー]` の項目でクライアントが使うものは `SyncedSettings` に入れて送り、クライアントは接続中 `ClientSettings.get()` を読む。**受け取った値を `WeakSpotConfig` のフィールドに書き込まない**（`ConfigManager.sync` でクライアントの cfg に保存されてしまう）。サーバーだけが使う項目は送らない。**`SyncedSettings` に項目を足すと通信内容が変わる（マイナー）**。
 - 設定画面は、ファイルのカテゴリではなく `common/SettingGroups` のまとめ（種類・用途）で出す（1.10.2）。設定を足すときは、`common/settings.txt`、`SettingGroups` のまとめ、`doc/config.md` のそのまとめの表、日英の lang の名前 `weakspot.<カテゴリ>.<キーを小文字にしたもの>` と説明 `.tooltip` を足す。説明は、サーバーの項目なら「マルチプレイ時、サーバー側設定が優先されます。」で始め、最後の行にファイルのキー（「ファイル: server.mining.boostMultiplier」）。クライアントの項目は断り書きなし（`LangFilesTest`・`SettingGroupsTest` が確かめる）。カテゴリを足したら、その名前 `weakspot.<カテゴリ>` と `.tooltip` も。
-- 設定ファイルの移行は `WeakSpotConfig.migrate`（`configVersion`、今は 7。`init` と `serverStarting` で呼ぶ。値は `Property` に書いてから `ConfigManager.sync` する。`preInit` の間は保存できない）。
 - パケットの中身の変更・追加・削除、統計の保存形式（NBT のキー）を古い版で読めなくする変更をしたら、マイナーを上げ、範囲を書き換え、`CHANGELOG.md` に書く。
 
 ## ユーザーとの進め方
@@ -109,4 +108,4 @@ Fortnite の「弱点（クリティカル）」採掘を Minecraft に持ち込
 
 ## 次の作業
 
-現行は 1.13.8（1.12.2 + Forge・1.20.1 + Forge・1.21.1 + NeoForge）。**これからも対応する版を増やす予定**（ユーザーの方針）。どの版にするか・版を足すときに決め直すこと（`mojmap/` の分け方など）は `doc/roadmap.md` の「ほかの版の候補」。版で違う所は、違い方ごとに小さなクラスに分けておく（新しい版がその部分だけを書けば済むように）。
+現行は 1.14.0（1.12.2 + Forge・1.20.1 + Forge・1.21.1 + NeoForge）。**これからも対応する版を増やす予定**（ユーザーの方針）。どの版にするか・版を足すときに決め直すこと（`mojmap/` の分け方など）は `doc/roadmap.md` の「ほかの版の候補」。版で違う所は、違い方ごとに小さなクラスに分けておく（新しい版がその部分だけを書けば済むように）。

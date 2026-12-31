@@ -1,5 +1,6 @@
 package io.github.zeusisgood.weakspot.client;
 
+import io.github.zeusisgood.weakspot.PlayerRules;
 import io.github.zeusisgood.weakspot.common.HitKind;
 import io.github.zeusisgood.weakspot.common.SleepSpotArea;
 import io.github.zeusisgood.weakspot.common.SleepTime;
@@ -29,7 +30,7 @@ final class SleepSpot extends ScreenSpotKind {
     @Override
     boolean eligible(Minecraft mc, Screen gui) {
         if (!(gui instanceof InBedChatScreen) || mc.player == null || !mc.player.isSleeping()
-                || !KindSwitches.isEnabled(HitKind.SLEEP) || mc.player.isSpectator()) {
+                || !KindSwitches.isEnabled(HitKind.SLEEP) || !PlayerRules.canUse(mc.player)) {
             return false;
         }
         SyncedSettings settings = ClientSettings.get();

@@ -32,6 +32,6 @@ public class SettingGroupsTest {
         for (String name : count.keySet()) {
             assertTrue("unknown setting in a group: " + name, WeakSpotConfig.setting(name) != null);
         }
-        assertEquals(2, SettingGroups.HIDDEN.size());
+        assertEquals(1, SettingGroups.HIDDEN.size());
     }
 }

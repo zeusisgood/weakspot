@@ -1,5 +1,6 @@
 package io.github.zeusisgood.weakspot.server;
 
+import com.google.common.collect.MapMaker;
 import io.github.zeusisgood.weakspot.VehicleTargets;
 import io.github.zeusisgood.weakspot.WeakSpotMod;
 import io.github.zeusisgood.weakspot.common.HitKind;
@@ -8,7 +9,6 @@ import io.github.zeusisgood.weakspot.config.WeakSpotConfig;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
-import java.util.WeakHashMap;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,7 +28,7 @@ public final class VehicleHits {
     private static final SpeedModifier SPEED = new SpeedModifier(
             UUID.fromString("7a1c9c55-0f3b-4f5e-9d52-5a1f6c1e8b01"), "weakspot vehicle boost");
 
-    private static final Map<Entity, Boost> BOOSTS = new WeakHashMap<>();
+    private static final Map<Entity, Boost> BOOSTS = new MapMaker().weakKeys().makeMap();
 
     private static final class Boost {
         double multiplier;
