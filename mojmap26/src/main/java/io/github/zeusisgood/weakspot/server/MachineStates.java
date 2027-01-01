@@ -43,8 +43,8 @@ public final class MachineStates {
         float progress;
         float fuel = -1;
         if (be instanceof AbstractFurnaceBlockEntity furnace) {
-            progress = (float) MachineProgress.ratio(furnace.cookingProgress, furnace.cookingTotalTime);
-            fuel = (float) MachineProgress.ratio(furnace.litTime, furnace.litDuration);
+            progress = (float) MachineProgress.ratio(furnace.cookingTimer, furnace.cookingTotalTime);
+            fuel = (float) MachineProgress.ratio(furnace.litTimeRemaining, furnace.litTotalTime);
         } else if (be instanceof BrewingStandBlockEntity stand) {
             progress = (float) MachineProgress.brewing(stand.brewTime);
             fuel = (float) MachineProgress.ratio(stand.fuel, MachineProgress.BREW_FUEL_MAX);
