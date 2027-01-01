@@ -167,8 +167,7 @@ final class FishingSpot {
         hookY = Mth.lerp(pt, spotHook.yo, spotHook.getY());
         hookZ = Mth.lerp(pt, spotHook.zo, spotHook.getZ());
         // ClientWeakSpotHandler と同じイベントで、どちらが先に呼ばれてもこのフレームの行列を使う
-        ScreenProjection.onFrame(event.getRenderState().cameraRenderState.viewRotationMatrix,
-                event.getRenderState().cameraRenderState.projectionMatrix, event.getCamera().position());
+        ClientWeakSpotHandler.captureFrame(event);
         if (!SCREEN.capture(mc, pt)) {
             return;
         }

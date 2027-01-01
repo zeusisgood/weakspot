@@ -1,5 +1,6 @@
 package io.github.zeusisgood.weakspot.client;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.zeusisgood.weakspot.AnimalTargets;
 import io.github.zeusisgood.weakspot.PlayerRules;
 import io.github.zeusisgood.weakspot.RightClickTargets;
@@ -13,6 +14,8 @@ import io.github.zeusisgood.weakspot.server.MachineStates;
 import java.util.Random;
 import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -32,6 +35,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
+import org.joml.Matrix4f;
 
 /**
  * 採掘と右クリックの弱点（作物・苗木、機械、動物、収穫）。弱点の位置は自分のクライアントだけが持ち、一度に 1 つだけ。
@@ -116,6 +120,22 @@ public final class ClientWeakSpotHandler {
         }
     }
 
+    /**
+     * ScreenProjection にこのフレームの行列を渡す。射影には、ワールドの描画と同じ画面の揺れ（被ダメージ・歩行）を
+     * GameRenderer.renderLevel と同じ条件・順で掛ける（cameraRenderState.projectionMatrix は揺れを掛ける前のもの）。
+     */
+    static void captureFrame(ExtractLevelRenderStateEvent event) {
+        CameraRenderState camera = event.getRenderState().cameraRenderState;
+        GameRenderer renderer = Minecraft.getInstance().gameRenderer;
+        PoseStack bob = new PoseStack();
+        renderer.bobHurt(camera, bob);
+        if (renderer.gameRenderState().optionsRenderState.bobView) {
+            renderer.bobView(camera, bob);
+        }
+        ScreenProjection.onFrame(camera.viewRotationMatrix,
+                new Matrix4f(camera.projectionMatrix).mul(bob.last().pose()), event.getCamera().position());
+    }
+
     /** 当たり判定は毎フレーム 1 回出るここで（図形を出す SubmitCustomGeometryEvent より先に出る）。 */
     @SubscribeEvent
     public static void onExtractLevel(ExtractLevelRenderStateEvent event) {
@@ -126,9 +146,7 @@ public final class ClientWeakSpotHandler {
             return;
         }
         float partialTicks = event.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        // 行列は画面の揺れ（歩行・被ダメージ）を掛ける前のもの
-        ScreenProjection.onFrame(event.getRenderState().cameraRenderState.viewRotationMatrix,
-                event.getRenderState().cameraRenderState.projectionMatrix, event.getCamera().position());
+        captureFrame(event);
         framePartialTicks = partialTicks;
         double health = -1;
         double growth = -1;

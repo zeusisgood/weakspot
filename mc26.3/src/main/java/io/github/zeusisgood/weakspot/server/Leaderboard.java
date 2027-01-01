@@ -2,6 +2,8 @@ package io.github.zeusisgood.weakspot.server;
 
 import io.github.zeusisgood.weakspot.WeakSpotMod;
 import io.github.zeusisgood.weakspot.common.MiningStats;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -12,21 +14,29 @@ import java.util.UUID;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
+import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.level.storage.SavedDataStorage;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
- * ワールドに保存し（data/weakspot/leaderboard.dat）、オフラインの人も名前と数で並べられるようにする。プレイヤーの累計（ServerStats）から、
+ * ワールドに保存し（dimensions/minecraft/overworld/data/weakspot/leaderboard.dat）、オフラインの人も名前と数で並べられるようにする。プレイヤーの累計（ServerStats）から、
  * ログイン・ログアウト・的当ての終わり・順位を見る直前に写す。
  */
 @EventBusSubscriber(modid = WeakSpotMod.MODID)
 public final class Leaderboard extends SavedData {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(WeakSpotMod.MODID);
 
     private static final SavedDataType<Leaderboard> TYPE = new SavedDataType<>(
             Identifier.fromNamespaceAndPath(WeakSpotMod.MODID, "leaderboard"), Leaderboard::new,
@@ -68,9 +78,38 @@ public final class Leaderboard extends SavedData {
     private Leaderboard() {
     }
 
-    /** オーバーワールドの保存データから読む（なければ作る）。 */
+    /** オーバーワールドの保存データから読む（なければ 1.21.1 までのファイル、それもなければ作る）。 */
     static Leaderboard get(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(TYPE);
+        SavedDataStorage storage = server.overworld().getDataStorage();
+        Leaderboard board = storage.get(TYPE);
+        if (board == null) {
+            board = readLegacy(server);
+            if (board == null) {
+                return storage.computeIfAbsent(TYPE);
+            }
+            // set が dirty にするので、次の保存で新しい場所へ書く。古いファイルは残す（前の版に戻したときのため）
+            storage.set(TYPE, board);
+        }
+        return board;
+    }
+
+    /**
+     * 1.21.1 までの場所（ワールド直下の data/weakspot_leaderboard.dat）。バニラのワールドの変換（DimensionStorageFileFix）は
+     * バニラのファイルしか動かさないので、ここに残っている。読めなければ null（起動は止めない）。
+     */
+    private static Leaderboard readLegacy(MinecraftServer server) {
+        Path file = server.getWorldPath(LevelResource.DATA).resolve("weakspot_leaderboard.dat");
+        if (!Files.exists(file)) {
+            return null;
+        }
+        try {
+            Leaderboard board = load(NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap()).getCompoundOrEmpty("data"));
+            LOGGER.info("Loaded the leaderboard from the old file {}", file);
+            return board;
+        } catch (Exception e) {
+            LOGGER.error("Could not read the old leaderboard {}", file, e);
+            return null;
+        }
     }
 
     static void update(ServerPlayer player) {
