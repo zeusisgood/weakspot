@@ -11,7 +11,7 @@ import io.github.zeusisgood.weakspot.config.WeakSpotConfig;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.resources.language.I18n;
@@ -218,7 +218,7 @@ final class KindsTab extends StatsScreenTab {
     }
 
     @Override
-    void draw(GuiGraphics g) {
+    void draw(GuiGraphicsExtractor g) {
         int center = screen.width / 2;
         int top = screen.top();
         screen.drawString(g, I18n.get("weakspot.kinds.column.kind"), center - 154, top + 40, 0xAAAAAA);

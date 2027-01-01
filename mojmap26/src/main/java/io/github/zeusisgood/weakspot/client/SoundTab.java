@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.function.DoubleConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -248,7 +248,7 @@ final class SoundTab extends StatsScreenTab {
     }
 
     @Override
-    void draw(GuiGraphics g) {
+    void draw(GuiGraphicsExtractor g) {
         int center = screen.width / 2;
         int left = center - HALF + 4;
         int right = center + HALF - 4;
@@ -285,7 +285,7 @@ final class SoundTab extends StatsScreenTab {
                 && my < button.getY() + button.getHeight();
     }
 
-    static void box(GuiGraphics g, int left, int top, int right, int bottom) {
+    static void box(GuiGraphicsExtractor g, int left, int top, int right, int bottom) {
         g.fill(left, top, right, bottom, BOX_FILL);
         g.fill(left, top, right, top + 1, BOX_LINE);
         g.fill(left, bottom - 1, right, bottom, BOX_LINE);

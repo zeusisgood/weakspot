@@ -215,7 +215,7 @@ final class FishingSpot {
         long nowMs = Util.getMillis();
         double radius = radius();
 
-        Draw.setPose(event.getGuiGraphics().pose().last().pose());
+        Draw.setPose(event.getGuiGraphics().pose());
         HudSpot.beginOverlay();
 
         boolean trail = WeakSpotConfig.client.markers.weakSpotTrailEnabled;

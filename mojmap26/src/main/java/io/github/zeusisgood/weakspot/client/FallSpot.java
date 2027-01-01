@@ -11,7 +11,7 @@ import io.github.zeusisgood.weakspot.config.WeakSpotConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.particles.ParticleTypes;
@@ -171,7 +171,7 @@ final class FallSpot extends AimSpotKind {
     }
 
     @Override
-    void drawAfterOverlay(GuiGraphics graphics, Minecraft mc, float partialTicks) {
+    void drawAfterOverlay(GuiGraphicsExtractor graphics, Minecraft mc, float partialTicks) {
         LocalPlayer player = mc.player;
         Font font = mc.font;
         float cx = mc.getWindow().getGuiScaledWidth() / 2F;
@@ -184,18 +184,18 @@ final class FallSpot extends AimSpotKind {
             int rgb = outlook == FallMath.Outlook.LETHAL ? LETHAL_RGB : outlook == FallMath.Outlook.HURT ? HURT_RGB
                     : SAFE_RGB;
             int alpha = outlook == FallMath.Outlook.LETHAL ? (int) (255 * flash()) : 255;
-            graphics.drawString(font, text, (int) (cx - font.width(text) / 2F), (int) y, alpha << 24 | rgb, true);
+            Draw.text(graphics, font, text, (int) (cx - font.width(text) / 2F), (int) y, alpha << 24 | rgb, true);
         }
         if (messageShown()) {
             String text = ChatFormatting.BOLD + I18n.get(messageKey);
             double t = ClientWeakSpotHandler.clientTick - messageTick + partialTicks;
             int alpha = (int) Math.max(8, Math.min(255, 255 * (MESSAGE_TICKS - t) / 10.0));
-            graphics.pose().pushPose();
-            graphics.pose().translate(cx, y - 12, 0);
-            graphics.pose().scale(1.5F, 1.5F, 1);
-            graphics.drawString(font, text, -font.width(text) / 2, -font.lineHeight / 2, alpha << 24 | messageRgb,
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(cx, y - 12);
+            graphics.pose().scale(1.5F, 1.5F);
+            Draw.text(graphics, font, text, -font.width(text) / 2, -font.lineHeight / 2, alpha << 24 | messageRgb,
                     true);
-            graphics.pose().popPose();
+            graphics.pose().popMatrix();
         }
     }
 }

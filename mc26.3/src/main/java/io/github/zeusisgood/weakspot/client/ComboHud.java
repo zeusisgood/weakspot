@@ -17,7 +17,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.language.I18n;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -132,7 +132,7 @@ final class ComboHud {
         if (!WeakSpotConfig.client.combo.comboDisplayEnabled || mc.options.hideGui || mc.player == null) {
             return;
         }
-        GuiGraphics g = event.getGuiGraphics();
+        GuiGraphicsExtractor g = event.getGuiGraphics();
         double now = ClientWeakSpotHandler.clientTick + event.getPartialTick().getGameTimeDeltaPartialTick(false);
         ComboEffects.drawTitle(g, mc, now);
         if (combo >= ComboDisplay.MIN_SHOWN) {
@@ -168,7 +168,7 @@ final class ComboHud {
         return rgb >= 0 ? rgb : colorOf(step);
     }
 
-    private static void drawKindLabel(GuiGraphics g, Minecraft mc, float top, double now) {
+    private static void drawKindLabel(GuiGraphicsExtractor g, Minecraft mc, float top, double now) {
         HitKind kind = lastKind;
         if (kind == null || !spotShown(kind)) {
             return;
@@ -180,7 +180,7 @@ final class ComboHud {
     }
 
     /** top は種類の表示の下端（表示がなければコンボの表示の下端）。 */
-    private static void drawFactorGauge(GuiGraphics g, float top) {
+    private static void drawFactorGauge(GuiGraphicsExtractor g, float top) {
         double progress = ComboFactor.progressToNext(combo);
         float scale = (float) WeakSpotConfig.client.combo.comboScale;
         float width = GAUGE_WIDTH * scale;
@@ -192,7 +192,7 @@ final class ComboHud {
     }
 
     /** 描いた下端を返す（描かなければ top）。 */
-    private static float drawKindText(GuiGraphics g, Minecraft mc, float top, HitKind kind, double now) {
+    private static float drawKindText(GuiGraphicsExtractor g, Minecraft mc, float top, HitKind kind, double now) {
         int rgb = MarkerLook.color(kind);
         boolean crafter = kind == HitKind.MACHINE && ClientWeakSpotHandler.crafterSpotActive();
         if (crafter || kind == HitKind.MACHINE && ClientWeakSpotHandler.dispenserSpotActive()) {
@@ -253,7 +253,7 @@ final class ComboHud {
     }
 
     /** top はコンボの表示の下端。 */
-    private static float drawKindLabel(GuiGraphics g, Minecraft mc, float top, String text, int baseRgb, double glow,
+    private static float drawKindLabel(GuiGraphicsExtractor g, Minecraft mc, float top, String text, int baseRgb, double glow,
                                        int glowRgb) {
         Font font = mc.font;
         float scale = (float) WeakSpotConfig.client.combo.comboScale * KIND_LABEL_SCALE;
@@ -265,12 +265,12 @@ final class ComboHud {
             fillRect(g, lastCx - width / 2 - pad, cy - height / 2 - pad, lastCx + width / 2 + pad, cy + height / 2 + pad,
                     glowRgb, 0.5 * glow);
         }
-        g.pose().pushPose();
-        g.pose().translate(lastCx, cy, 0);
-        g.pose().scale(scale, scale, 1);
+        g.pose().pushMatrix();
+        g.pose().translate(lastCx, cy);
+        g.pose().scale(scale, scale);
         int rgb = glow > 0.5 ? glowRgb : baseRgb;
-        g.drawString(font, text, -font.width(text) / 2F, -font.lineHeight / 2F + 1, 0xFF000000 | rgb, true);
-        g.pose().popPose();
+        Draw.text(g, font, text, -font.width(text) / 2F, -font.lineHeight / 2F + 1, 0xFF000000 | rgb, true);
+        g.pose().popMatrix();
         return cy + height / 2;
     }
 
@@ -293,7 +293,7 @@ final class ComboHud {
     * @param glow 0 なら描かない
     * @return 描いたものの下端（「機械 ×n」をその下に出す）
     */
-    private static float draw(GuiGraphics g, Minecraft mc, String text, int rgb, double alpha, double bounce,
+    private static float draw(GuiGraphicsExtractor g, Minecraft mc, String text, int rgb, double alpha, double bounce,
                               double barFraction, double glow, int glowRgb, boolean strongGlow, double now) {
         Font font = mc.font;
         float scale = (float) WeakSpotConfig.client.combo.comboScale;
@@ -329,12 +329,12 @@ final class ComboHud {
         int a = (int) Math.round(alpha * 255);
         // Font は濃さがほぼ 0 の色を不透明として扱うので、薄すぎるときは描かない
         if (a >= 8) {
-            g.pose().pushPose();
-            g.pose().translate(cx, cy, 0);
+            g.pose().pushMatrix();
+            g.pose().translate(cx, cy);
             float k = (float) (scale * bounce);
-            g.pose().scale(k, k, 1);
-            g.drawString(font, shown, -font.width(shown) / 2F, -font.lineHeight / 2F + 1, a << 24 | rgb, true);
-            g.pose().popPose();
+            g.pose().scale(k, k);
+            Draw.text(g, font, shown, -font.width(shown) / 2F, -font.lineHeight / 2F + 1, a << 24 | rgb, true);
+            g.pose().popMatrix();
         }
         return bottom;
     }
@@ -350,7 +350,7 @@ final class ComboHud {
         return Color.HSBtoRGB(hue, 0.55F, 1.0F) & 0xFFFFFF;
     }
 
-    private static void fillRect(GuiGraphics g, float x1, float y1, float x2, float y2, int rgb, double alpha) {
+    private static void fillRect(GuiGraphicsExtractor g, float x1, float y1, float x2, float y2, int rgb, double alpha) {
         if (x2 <= x1 || alpha <= 0) {
             return;
         }
@@ -359,7 +359,7 @@ final class ComboHud {
         float b = (rgb & 0xFF) / 255F;
         float a = (float) alpha;
         HudSpot.beginOverlay();
-        Draw.setPose(g.pose().last().pose());
+        Draw.setPose(g.pose());
         BufferBuilder buffer = Draw.begin(Draw.QUADS);
         Draw.vertex(buffer, x1, y2, 0, r, gr, b, a);
         Draw.vertex(buffer, x2, y2, 0, r, gr, b, a);

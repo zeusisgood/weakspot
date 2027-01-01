@@ -3,7 +3,7 @@ package io.github.zeusisgood.weakspot.client;
 
 import io.github.zeusisgood.weakspot.common.TargetRules;
 import io.github.zeusisgood.weakspot.config.WeakSpotConfig;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
@@ -48,7 +48,7 @@ final class TargetTab extends StatsScreenTab {
     }
 
     @Override
-    void draw(GuiGraphics g) {
+    void draw(GuiGraphicsExtractor g) {
         int left = screen.width / 2 - 150;
         int right = screen.width / 2 + 150;
         int y = screen.top() + 44;

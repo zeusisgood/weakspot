@@ -5,7 +5,7 @@ import io.github.zeusisgood.weakspot.common.HitKind;
 import io.github.zeusisgood.weakspot.config.SyncedSettings;
 import io.github.zeusisgood.weakspot.network.HitMessage;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
 
@@ -83,7 +83,7 @@ abstract class AimSpotKind {
     void drawGauge(Minecraft mc, float partialTicks) {
     }
 
-    void drawAfterOverlay(GuiGraphics graphics, Minecraft mc, float partialTicks) {
+    void drawAfterOverlay(GuiGraphicsExtractor graphics, Minecraft mc, float partialTicks) {
     }
 
     void onFovUpdate(ComputeFovModifierEvent event) {

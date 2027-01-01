@@ -9,7 +9,7 @@ import io.github.zeusisgood.weakspot.common.HitKind;
 import io.github.zeusisgood.weakspot.config.SyncedSettings;
 import io.github.zeusisgood.weakspot.config.WeakSpotConfig;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 
 /**
@@ -75,7 +75,7 @@ final class MeleeSpot extends AimSpotKind {
     }
 
     @Override
-    void drawAfterOverlay(GuiGraphics graphics, Minecraft mc, float partialTicks) {
+    void drawAfterOverlay(GuiGraphicsExtractor graphics, Minecraft mc, float partialTicks) {
         ChargeGauge.drawLabels(graphics, mc, charge(mc), MarkerLook.color(HitKind.MELEE));
     }
 }

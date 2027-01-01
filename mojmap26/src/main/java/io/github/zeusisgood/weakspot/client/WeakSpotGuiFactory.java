@@ -10,7 +10,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
@@ -112,11 +112,11 @@ public final class WeakSpotGuiFactory {
         }
 
         @Override
-        public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-            super.render(g, mouseX, mouseY, partialTick);
-            g.drawCenteredString(font, title, width / 2, 12, 0xFFFFFFFF);
+        public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+            super.extractRenderState(g, mouseX, mouseY, partialTick);
+            Draw.centeredText(g, font, title, width / 2, 12, 0xFFFFFFFF);
             if (remote()) {
-                g.drawCenteredString(font, I18n.get("weakspot.config.remoteNotice"), width / 2, 24, 0xFFFFFF55);
+                Draw.centeredText(g, font, I18n.get("weakspot.config.remoteNotice"), width / 2, 24, 0xFFFFFF55);
             }
         }
 
@@ -247,11 +247,11 @@ public final class WeakSpotGuiFactory {
         }
 
         @Override
-        public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-            super.render(g, mouseX, mouseY, partialTick);
-            g.drawCenteredString(font, title, width / 2, 12, 0xFFFFFFFF);
+        public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+            super.extractRenderState(g, mouseX, mouseY, partialTick);
+            Draw.centeredText(g, font, title, width / 2, 12, 0xFFFFFFFF);
             if (remote()) {
-                g.drawCenteredString(font, I18n.get("weakspot.config.remoteNotice"), width / 2, 24, 0xFFFFFF55);
+                Draw.centeredText(g, font, I18n.get("weakspot.config.remoteNotice"), width / 2, 24, 0xFFFFFF55);
             }
             int labelWidth = right - WIDGET_WIDTH - 6 - left;
             for (int row = 0; row < perPage; row++) {
@@ -263,7 +263,7 @@ public final class WeakSpotGuiFactory {
                 if (font.width(label) > labelWidth) {
                     label = font.plainSubstrByWidth(label, labelWidth - font.width("…")) + "…";
                 }
-                g.drawString(font, label, left, top + row * ROW_HEIGHT + 6, invalid[i] ? 0xFF000000 | ERROR_RGB
+                Draw.text(g, font, label, left, top + row * ROW_HEIGHT + 6, invalid[i] ? 0xFF000000 | ERROR_RGB
                         : 0xFFFFFFFF);
             }
         }

@@ -6,7 +6,7 @@ import io.github.zeusisgood.weakspot.common.MarkerMotion;
 import io.github.zeusisgood.weakspot.config.SyncedSettings;
 import java.util.Random;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 
 /**
@@ -99,6 +99,6 @@ abstract class ScreenSpotKind {
     /** 輪と中心の点の濃さ。 */
     abstract float outlineAlpha();
 
-    void drawExtra(GuiGraphics graphics, Minecraft mc, Screen gui) {
+    void drawExtra(GuiGraphicsExtractor graphics, Minecraft mc, Screen gui) {
     }
 }

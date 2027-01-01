@@ -6,7 +6,7 @@ import io.github.zeusisgood.weakspot.common.HitScale;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.language.I18n;
 
 /** 上の段階ほど演出を足していく。音は、ヒット音に埋もれないようベルで大きめに鳴らす（HitSounds.accentRun）。 */
@@ -90,7 +90,7 @@ final class ComboEffects {
         return pitches;
     }
 
-    static void drawTitle(GuiGraphics g, Minecraft mc, double now) {
+    static void drawTitle(GuiGraphicsExtractor g, Minecraft mc, double now) {
         if (titleCombo == 0) {
             return;
         }
@@ -107,11 +107,11 @@ final class ComboEffects {
         }
         Font font = mc.font;
         String text = ChatFormatting.BOLD + I18n.get("weakspot.combo.title", titleCombo);
-        g.pose().pushPose();
-        g.pose().translate(mc.getWindow().getGuiScaledWidth() / 2F, mc.getWindow().getGuiScaledHeight() / 2F - 40, 0);
-        g.pose().scale(TITLE_SCALE, TITLE_SCALE, 1);
-        g.drawString(font, text, -font.width(text) / 2F, -font.lineHeight / 2F, a << 24 | glowOf(titleCombo), true);
-        g.pose().popPose();
+        g.pose().pushMatrix();
+        g.pose().translate(mc.getWindow().getGuiScaledWidth() / 2F, mc.getWindow().getGuiScaledHeight() / 2F - 40);
+        g.pose().scale(TITLE_SCALE, TITLE_SCALE);
+        Draw.text(g, font, text, -font.width(text) / 2F, -font.lineHeight / 2F, a << 24 | glowOf(titleCombo), true);
+        g.pose().popMatrix();
     }
 
     static void clear() {

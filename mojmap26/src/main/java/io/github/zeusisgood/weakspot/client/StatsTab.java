@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Function;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
@@ -78,7 +78,7 @@ final class StatsTab extends StatsScreenTab {
     }
 
     @Override
-    void draw(GuiGraphics g) {
+    void draw(GuiGraphicsExtractor g) {
         int width = screen.width;
         int labelX = width / 2 - 150;
         int sessionRight = width / 2 + 70;
@@ -120,7 +120,7 @@ final class StatsTab extends StatsScreenTab {
         return kind == HitKind.MELEE ? "weakspot.stats.critHits" : "weakspot.stats." + kind.key() + "Hits";
     }
 
-    private int row(GuiGraphics g, String labelKey, Function<MiningStats, String> value, int labelX, int sessionRight,
+    private int row(GuiGraphicsExtractor g, String labelKey, Function<MiningStats, String> value, int labelX, int sessionRight,
                     int totalRight, int y) {
         screen.drawString(g, I18n.get(labelKey), labelX, y, 0xFFFFFF);
         String tooltipKey = labelKey + ".tooltip";

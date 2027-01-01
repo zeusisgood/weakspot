@@ -1,7 +1,7 @@
 // base: a857d27504d42f12d5df315b3771c6cfb2d244db6f3f111a264aa7440890c671
 package io.github.zeusisgood.weakspot.client;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** 画面の共通の枠（題・タブ・下のボタン・ホイール・説明の吹き出し）は StatsScreen が持つ。 */
 abstract class StatsScreenTab {
@@ -18,7 +18,7 @@ abstract class StatsScreenTab {
     abstract void show(boolean shown);
 
     /** ボタンより先に呼ぶので、ここで描いたものはボタンの後ろになる。 */
-    abstract void draw(GuiGraphics g);
+    abstract void draw(GuiGraphicsExtractor g);
 
     /** 下が +1。 */
     void scroll(int step) {

@@ -7,7 +7,7 @@ import io.github.zeusisgood.weakspot.config.WeakSpotConfig;
 import io.github.zeusisgood.weakspot.network.HitMessage;
 import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -31,7 +31,7 @@ final class ScreenSpots {
     public static void onDrawScreen(ScreenEvent.Render.Post event) {
         Minecraft mc = Minecraft.getInstance();
         Screen gui = event.getScreen();
-        GuiGraphics graphics = event.getGuiGraphics();
+        GuiGraphicsExtractor graphics = event.getGuiGraphics();
         for (ScreenSpotKind k : KINDS) {
             if (!k.eligible(mc, gui)) {
                 k.shownOn = null;
@@ -58,15 +58,14 @@ final class ScreenSpots {
         k.motion.jumpTo(k.x, k.y);
     }
 
-    private static void draw(ScreenSpotKind k, GuiGraphics graphics) {
+    private static void draw(ScreenSpotKind k, GuiGraphicsExtractor graphics) {
         long nowMs = Util.getMillis();
         boolean trail = WeakSpotConfig.client.markers.weakSpotTrailEnabled;
         float[][] look = k.look();
         MarkerShape shape = MarkerLook.shape(k.kind);
         double radius = k.radius();
         // 画面の溜まった描画（スロットのアイテム・文字）を先に出して、マーカーを上に重ねる
-        graphics.flush();
-        Draw.setPose(graphics.pose().last().pose());
+        Draw.setPose(graphics.pose());
         HudSpot.beginOverlay();
         if (trail) {
             for (MarkerMotion.Afterimage image : k.motion.afterimages(nowMs)) {

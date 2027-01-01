@@ -18,7 +18,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
@@ -386,7 +386,7 @@ public final class TargetPlay {
         if (mc.player == null || mc.options.hideGui) {
             return;
         }
-        GuiGraphics g = event.getGuiGraphics();
+        GuiGraphicsExtractor g = event.getGuiGraphics();
         double now = ClientWeakSpotHandler.clientTick + event.getPartialTick().getGameTimeDeltaPartialTick(false);
         if (active) {
             long into = into();
@@ -402,10 +402,10 @@ public final class TargetPlay {
         }
     }
 
-    /** 図形を GUI の座標で描く間だけ、beginOverlay と GuiGraphics の行列を使う。 */
-    private static void beginShapes(GuiGraphics g) {
+    /** 図形を GUI の座標で描く間だけ、beginOverlay と GuiGraphicsExtractor の行列を使う。 */
+    private static void beginShapes(GuiGraphicsExtractor g) {
         HudSpot.beginOverlay();
-        Draw.setPose(g.pose().last().pose());
+        Draw.setPose(g.pose());
     }
 
     private static void endShapes() {
@@ -413,7 +413,7 @@ public final class TargetPlay {
         HudSpot.endOverlay();
     }
 
-    private static void drawCountdown(GuiGraphics g, Minecraft mc, int count) {
+    private static void drawCountdown(GuiGraphicsExtractor g, Minecraft mc, int count) {
         Font font = mc.font;
         float cx = mc.getWindow().getGuiScaledWidth() / 2F;
         float cy = mc.getWindow().getGuiScaledHeight() / 2F;
@@ -430,11 +430,11 @@ public final class TargetPlay {
         double decoyX = x + icon * 2 + 4 + font.width(hit) + gap + icon;
         drawDecoy(decoyX, y, icon, 1F);
         endShapes();
-        g.drawString(font, hit, (float) (x + icon * 2 + 4), y - font.lineHeight / 2F + 1, 0xFFFFFFFF, true);
-        g.drawString(font, avoid, (float) (decoyX + icon + 4), y - font.lineHeight / 2F + 1, 0xFFFFFFFF, true);
+        Draw.text(g, font, hit, (float) (x + icon * 2 + 4), y - font.lineHeight / 2F + 1, 0xFFFFFFFF, true);
+        Draw.text(g, font, avoid, (float) (decoyX + icon + 4), y - font.lineHeight / 2F + 1, 0xFFFFFFFF, true);
     }
 
-    private static void drawSpots(GuiGraphics g, Minecraft mc) {
+    private static void drawSpots(GuiGraphicsExtractor g, Minecraft mc) {
         if (!SCREEN.isValid() || spot == null) {
             return;
         }
@@ -520,7 +520,7 @@ public final class TargetPlay {
                 TARGET_RED, TARGET_WHITE);
     }
 
-    private static void drawRoundInfo(GuiGraphics g, Minecraft mc, long into) {
+    private static void drawRoundInfo(GuiGraphicsExtractor g, Minecraft mc, long into) {
         Font font = mc.font;
         float cx = mc.getWindow().getGuiScaledWidth() / 2F;
         String hitText = I18n.get("weakspot.combo.hit", hits);
@@ -535,10 +535,10 @@ public final class TargetPlay {
         }
         double left = Math.max(0, (TargetRules.ROUND_TICKS - into) / 20.0);
         String time = I18n.get("weakspot.target.timeLeft", String.format(Locale.ROOT, "%.1f", left));
-        g.drawString(font, time, cx - font.width(time) / 2F, 32, 0xFFFFFFFF, true);
+        Draw.text(g, font, time, cx - font.width(time) / 2F, 32, 0xFFFFFFFF, true);
     }
 
-    private static void drawPopups(GuiGraphics g, Minecraft mc, double now) {
+    private static void drawPopups(GuiGraphicsExtractor g, Minecraft mc, double now) {
         Font font = mc.font;
         Iterator<Popup> it = POPUPS.iterator();
         while (it.hasNext()) {
@@ -550,13 +550,13 @@ public final class TargetPlay {
             }
             int alpha = (int) Math.max(8, 255 * (1 - t / POPUP_TICKS));
             String text = "-" + TargetRules.MISS_PENALTY;
-            g.drawString(font, text, (float) popup.x - font.width(text) / 2F, (float) (popup.y - 8 - t),
+            Draw.text(g, font, text, (float) popup.x - font.width(text) / 2F, (float) (popup.y - 8 - t),
                     alpha << 24 | PENALTY_RGB, true);
         }
     }
 
     /** 最後の 1 秒で薄くなる。 */
-    private static void drawResult(GuiGraphics g, Minecraft mc, double t) {
+    private static void drawResult(GuiGraphicsExtractor g, Minecraft mc, double t) {
         Font font = mc.font;
         float fade = (float) Math.max(0.03, Math.min(1, (RESULT_TICKS - t) / 20.0));
         int alpha = (int) (255 * fade) << 24;
@@ -588,29 +588,29 @@ public final class TargetPlay {
         endShapes();
         float y = top0 + 6;
         String title = I18n.get("weakspot.target.result.title");
-        g.drawString(font, title, cx - font.width(title) / 2F, y, alpha | GRAY, true);
+        Draw.text(g, font, title, cx - font.width(title) / 2F, y, alpha | GRAY, true);
         y += 14;
         drawScaled(g, font, ChatFormatting.BOLD + I18n.get("weakspot.combo.hit", resultHits), cx, y + 12, 3,
                 alpha | 0xFFFFFF);
         y += 30;
         if (resultNewBest) {
             String text = ChatFormatting.BOLD + I18n.get("weakspot.target.newBest");
-            g.drawString(font, text, cx - font.width(text) / 2F, y, alpha | GOLD, true);
+            Draw.text(g, font, text, cx - font.width(text) / 2F, y, alpha | GOLD, true);
             y += 14;
         }
         float labelX = left + 14;
         float valueRight = left + BOARD_WIDTH - 14;
         for (int i = 0; i < rows.size(); i++) {
             String[] row = rows.get(i);
-            g.drawString(font, row[0], labelX, y, alpha | GRAY, true);
+            Draw.text(g, font, row[0], labelX, y, alpha | GRAY, true);
             int color = i == 2 && youTop ? GOLD : 0xFFFFFF;
-            g.drawString(font, row[1], valueRight - font.width(row[1]), y, alpha | color, true);
+            Draw.text(g, font, row[1], valueRight - font.width(row[1]), y, alpha | color, true);
             y += LINE;
         }
         y += 6;
-        g.drawString(font, counts, cx - font.width(counts) / 2F, y, alpha | 0xFFFFFF, true);
+        Draw.text(g, font, counts, cx - font.width(counts) / 2F, y, alpha | 0xFFFFFF, true);
         y += LINE;
-        g.drawString(font, reward, cx - font.width(reward) / 2F, y, alpha | (next == null ? GOLD : 0xFFFFFF), true);
+        Draw.text(g, font, reward, cx - font.width(reward) / 2F, y, alpha | (next == null ? GOLD : 0xFFFFFF), true);
     }
 
     private static float[] rgb(int rgb) {
@@ -618,12 +618,12 @@ public final class TargetPlay {
     }
 
     /** argb の濃さが 0 なら不透明として描く。 */
-    private static void drawScaled(GuiGraphics g, Font font, String text, float cx, float cy, float scale, int argb) {
+    private static void drawScaled(GuiGraphicsExtractor g, Font font, String text, float cx, float cy, float scale, int argb) {
         int color = (argb >>> 24) == 0 ? 0xFF000000 | argb : argb;
-        g.pose().pushPose();
-        g.pose().translate(cx, cy, 0);
-        g.pose().scale(scale, scale, 1);
-        g.drawString(font, text, -font.width(text) / 2F, -font.lineHeight / 2F, color, true);
-        g.pose().popPose();
+        g.pose().pushMatrix();
+        g.pose().translate(cx, cy);
+        g.pose().scale(scale, scale);
+        Draw.text(g, font, text, -font.width(text) / 2F, -font.lineHeight / 2F, color, true);
+        g.pose().popMatrix();
     }
 }

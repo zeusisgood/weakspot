@@ -4,7 +4,7 @@ import io.github.zeusisgood.weakspot.config.ClientConfig;
 import io.github.zeusisgood.weakspot.config.SoundPreset;
 import io.github.zeusisgood.weakspot.config.WeakSpotConfig;
 import net.minecraft.util.Util;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
@@ -109,14 +109,14 @@ final class MyPresetsScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        super.render(g, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(g, mouseX, mouseY, partialTick);
         long now = Util.getMillis();
         if (confirmSlot != 0 && now - confirmMs >= CONFIRM_MS) {
             confirmSlot = 0;
             updateButtons();
         }
-        g.drawCenteredString(font, I18n.get("weakspot.sound.myPresets.title"), width / 2, top, 0xFFFFFFFF);
+        Draw.centeredText(g, font, I18n.get("weakspot.sound.myPresets.title"), width / 2, top, 0xFFFFFFFF);
         SoundTab.box(g, left - 4, top + 18, right + 4, top + 24 + SoundPreset.MY_SLOTS * ROW_HEIGHT);
         String[] lines = WeakSpotConfig.client.sound.soundPresets;
         int contentLeft = left + NAME_WIDTH;
@@ -124,7 +124,7 @@ final class MyPresetsScreen extends Screen {
         for (int i = 0; i < SoundPreset.MY_SLOTS; i++) {
             int slot = i + 1;
             int textY = top + 30 + i * ROW_HEIGHT;
-            g.drawString(font, I18n.get("weakspot.sound.preset.my", slot), left, textY, 0xFFFFFFFF);
+            Draw.text(g, font, I18n.get("weakspot.sound.preset.my", slot), left, textY, 0xFFFFFFFF);
             SoundPreset preset = SoundPreset.mySlot(lines, slot);
             String text;
             int color;
@@ -138,12 +138,12 @@ final class MyPresetsScreen extends Screen {
                 text = describe(preset);
                 color = 0xFFFFFF;
             }
-            g.drawString(font, fit(text, contentWidth), contentLeft, textY, 0xFF000000 | color);
+            Draw.text(g, font, fit(text, contentWidth), contentLeft, textY, 0xFF000000 | color);
         }
         int currentY = top + 30 + SoundPreset.MY_SLOTS * ROW_HEIGHT;
         String current = I18n.get("weakspot.sound.preset.current",
                 describe(SoundPreset.of(WeakSpotConfig.client.sound)));
-        g.drawCenteredString(font, fit(current, right - left), width / 2, currentY, 0xFF000000 | SoundTab.SUBTLE_RGB);
+        Draw.centeredText(g, font, fit(current, right - left), width / 2, currentY, 0xFF000000 | SoundTab.SUBTLE_RGB);
     }
 
     /** 和音がオフなら「和音オフ」も。 */

@@ -6,7 +6,7 @@ import io.github.zeusisgood.weakspot.common.MiningStats;
 import io.github.zeusisgood.weakspot.network.StatsRequestMessage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -142,18 +142,18 @@ final class StatsScreen extends Screen {
 
     /** タブの絵をボタンより先に描くため、super.render（背景 → ボタン）を分けて呼ぶ。 */
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        renderBackground(g, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+        extractBackground(g, mouseX, mouseY, partialTick);
         this.mouseX = mouseX;
         this.mouseY = mouseY;
         tooltip = null;
-        g.drawCenteredString(font, I18n.get("weakspot.stats.title"), width / 2, top, 0xFFFFFFFF);
+        Draw.centeredText(g, font, I18n.get("weakspot.stats.title"), width / 2, top, 0xFFFFFFFF);
         tabs[tab].draw(g);
         for (Renderable renderable : renderables) {
             renderable.render(g, mouseX, mouseY, partialTick);
         }
         if (tooltip != null) {
-            g.renderTooltip(font, font.split(Component.literal(tooltip), 200), mouseX, mouseY);
+            g.setTooltipForNextFrame(font, font.split(Component.literal(tooltip), 200), mouseX, mouseY);
         }
     }
 
@@ -183,19 +183,19 @@ final class StatsScreen extends Screen {
     }
 
     /** rgb は 0xRRGGBB。 */
-    void drawString(GuiGraphics g, String text, int x, int y, int rgb) {
-        g.drawString(font, text, x, y, 0xFF000000 | rgb);
+    void drawString(GuiGraphicsExtractor g, String text, int x, int y, int rgb) {
+        Draw.text(g, font, text, x, y, 0xFF000000 | rgb);
     }
 
-    void drawCenteredString(GuiGraphics g, String text, int x, int y, int rgb) {
-        g.drawCenteredString(font, text, x, y, 0xFF000000 | rgb);
+    void drawCenteredString(GuiGraphicsExtractor g, String text, int x, int y, int rgb) {
+        Draw.centeredText(g, font, text, x, y, 0xFF000000 | rgb);
     }
 
-    void drawRight(GuiGraphics g, String text, int right, int y, int rgb) {
+    void drawRight(GuiGraphicsExtractor g, String text, int right, int y, int rgb) {
         drawString(g, text, right - font.width(text), y, rgb);
     }
 
-    void drawScrollHint(GuiGraphics g, boolean up, boolean down) {
+    void drawScrollHint(GuiGraphicsExtractor g, boolean up, boolean down) {
         int x = width / 2 + 158;
         if (up) {
             drawString(g, "▲", x, top + 52, 0xAAAAAA);

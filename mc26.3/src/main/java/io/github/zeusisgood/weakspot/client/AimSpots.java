@@ -5,7 +5,7 @@ import io.github.zeusisgood.weakspot.WeakSpotMod;
 import io.github.zeusisgood.weakspot.common.HitKind;
 import io.github.zeusisgood.weakspot.config.SyncedSettings;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
@@ -121,7 +121,7 @@ final class AimSpots {
         if (mc.player == null || mc.options.hideGui) {
             return;
         }
-        GuiGraphics graphics = event.getGuiGraphics();
+        GuiGraphicsExtractor graphics = event.getGuiGraphics();
         BreedHintHud.render(graphics, mc, mc.gui.leftHeight, mc.gui.rightHeight);
         float partialTicks = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         boolean gauges = PlayerRules.canUse(mc.player);
@@ -131,8 +131,7 @@ final class AimSpots {
                 continue;
             }
             // バニラの HUD の溜まった描画を先に出して、弱点を上に重ねる
-            graphics.flush();
-            Draw.setPose(graphics.pose().last().pose());
+            Draw.setPose(graphics.pose());
             HudSpot.beginOverlay();
             k.spot.draw(mc);
             if (gauge) {

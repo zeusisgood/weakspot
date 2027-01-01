@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.util.FormattedCharSequence;
@@ -80,7 +80,7 @@ public final class BreedHintHud {
     }
 
     /** leftHeight / rightHeight はローダーの HUD の積み上がり（体力・防具・空腹などの段）。 */
-    public static void render(GuiGraphics g, Minecraft mc, int leftHeight, int rightHeight) {
+    public static void render(GuiGraphicsExtractor g, Minecraft mc, int leftHeight, int rightHeight) {
         if (lines.isEmpty()) {
             return;
         }
@@ -108,7 +108,7 @@ public final class BreedHintHud {
         int actionBarTop = g.guiHeight() - Math.max(Math.max(leftHeight, rightHeight) + 9, 68) - 4;
         int y = actionBarTop - font.lineHeight * rows.size();
         for (FormattedCharSequence row : rows) {
-            g.drawString(font, row, (g.guiWidth() - font.width(row)) / 2, y, 0xFFFFFF, true);
+            Draw.text(g, font, row, (g.guiWidth() - font.width(row)) / 2, y, 0xFFFFFF, true);
             y += font.lineHeight;
         }
     }

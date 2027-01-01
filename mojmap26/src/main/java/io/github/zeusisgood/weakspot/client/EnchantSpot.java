@@ -4,7 +4,7 @@ package io.github.zeusisgood.weakspot.client;
 import io.github.zeusisgood.weakspot.PlayerRules;
 import io.github.zeusisgood.weakspot.common.HitKind;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.EnchantmentScreen;
 import net.minecraft.client.resources.language.I18n;
@@ -83,13 +83,13 @@ final class EnchantSpot extends ScreenSpotKind {
     }
 
     @Override
-    void drawExtra(GuiGraphics graphics, Minecraft mc, Screen gui) {
+    void drawExtra(GuiGraphicsExtractor graphics, Minecraft mc, Screen gui) {
         String hint = I18n.get(hasItem((EnchantmentScreen) gui) ? "weakspot.enchant.hint" : "weakspot.enchant.hintEmpty");
         int width = mc.font.width(hint);
         int x = (gui.width - width) / 2;
         int y = (gui.height - PANEL_HEIGHT) / 2 - 11;
         // どの背景でも読めるように、黒の半透明の帯の上に描く
         graphics.fill(x - 2, y - 1, x + width + 2, y + mc.font.lineHeight, HINT_BACKGROUND);
-        graphics.drawString(mc.font, hint, x, y, 0xFF000000 | MarkerLook.color(HitKind.ENCHANT), true);
+        Draw.text(graphics, mc.font, hint, x, y, 0xFF000000 | MarkerLook.color(HitKind.ENCHANT), true);
     }
 }

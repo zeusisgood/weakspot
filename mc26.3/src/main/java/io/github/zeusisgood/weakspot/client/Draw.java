@@ -10,7 +10,11 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -18,7 +22,7 @@ import org.joml.Matrix4f;
 /**
  * 色だけの図形を描く（1.12.2 の Tessellator と GL11 の形に近づけた、1.20.1・1.21.1 版の部品）。
  * 1.21 には GL_LINE_LOOP がないので、線の輪は LINE_LOOP で始めて endLoop で最初の点に戻す。
- * 頂点は pose（GUI なら GuiGraphics#pose）を掛けてから渡す。ワールドでは null（カメラからの相対座標をそのまま）。
+ * 頂点は pose（GUI なら GuiGraphicsExtractor#pose）を掛けてから渡す。ワールドでは null（カメラからの相対座標をそのまま）。
  */
 final class Draw {
 
@@ -37,7 +41,7 @@ final class Draw {
     private Draw() {
     }
 
-    /** GUI に描く前に GuiGraphics#pose().last().pose() を渡し、描き終えたら null に戻す。 */
+    /** GUI に描く前に GuiGraphicsExtractor#pose().last().pose() を渡し、描き終えたら null に戻す。 */
     static void setPose(Matrix4f matrix) {
         pose = matrix;
     }
@@ -137,5 +141,42 @@ final class Draw {
 
     static Entity cameraEntity() {
         return Minecraft.getInstance().gameRenderer.getMainCamera().getEntity();
+    }
+
+    /** 1.21.1 までと同じく、アルファが 0〜3 の色は不透明として扱う（26.3 はアルファ 0 の文字を描かない）。 */
+    static int textColor(int argb) {
+        return (argb & 0xFC000000) == 0 ? argb | 0xFF000000 : argb;
+    }
+
+    static void text(GuiGraphicsExtractor g, Font font, String text, int x, int y, int argb) {
+        g.text(font, text, x, y, textColor(argb));
+    }
+
+    static void text(GuiGraphicsExtractor g, Font font, String text, int x, int y, int argb, boolean shadow) {
+        g.text(font, text, x, y, textColor(argb), shadow);
+    }
+
+    static void text(GuiGraphicsExtractor g, Font font, Component text, int x, int y, int argb) {
+        g.text(font, text, x, y, textColor(argb));
+    }
+
+    static void text(GuiGraphicsExtractor g, Font font, Component text, int x, int y, int argb, boolean shadow) {
+        g.text(font, text, x, y, textColor(argb), shadow);
+    }
+
+    static void text(GuiGraphicsExtractor g, Font font, FormattedCharSequence text, int x, int y, int argb) {
+        g.text(font, text, x, y, textColor(argb));
+    }
+
+    static void text(GuiGraphicsExtractor g, Font font, FormattedCharSequence text, int x, int y, int argb, boolean shadow) {
+        g.text(font, text, x, y, textColor(argb), shadow);
+    }
+
+    static void centeredText(GuiGraphicsExtractor g, Font font, String text, int x, int y, int argb) {
+        g.centeredText(font, text, x, y, textColor(argb));
+    }
+
+    static void centeredText(GuiGraphicsExtractor g, Font font, Component text, int x, int y, int argb) {
+        g.centeredText(font, text, x, y, textColor(argb));
     }
 }

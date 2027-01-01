@@ -3,7 +3,7 @@ package io.github.zeusisgood.weakspot.client;
 
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
  * 投げる物と近接の溜めのゲージ。1 本分を越えた分は、赤い目盛りを足す（弓の過剰チャージと同じ形）。
@@ -42,10 +42,10 @@ final class ChargeGauge {
     }
 
     /** endOverlay のあとに呼ぶ。 */
-    static void drawLabels(GuiGraphics graphics, Minecraft mc, double charge, int rgb) {
+    static void drawLabels(GuiGraphicsExtractor graphics, Minecraft mc, double charge, int rgb) {
         int right = mc.getWindow().getGuiScaledWidth() / 2 + HudSpot.GAUGE_WIDTH / 2 + 3;
         int y = mc.getWindow().getGuiScaledHeight() / 2 + HudSpot.GAUGE_OFFSET - 4;
-        graphics.drawString(mc.font, String.format(Locale.ROOT, "×%.1f", 1 + charge), right, y, 0xFF000000 | rgb,
+        Draw.text(graphics, mc.font, String.format(Locale.ROOT, "×%.1f", 1 + charge), right, y, 0xFF000000 | rgb,
                 true);
     }
 }
