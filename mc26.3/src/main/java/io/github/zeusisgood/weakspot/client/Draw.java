@@ -1,10 +1,21 @@
 package io.github.zeusisgood.weakspot.client;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import io.github.zeusisgood.weakspot.WeakSpotMod;
 import it.unimi.dsi.fastutil.floats.FloatArrayList;
+import java.nio.ByteBuffer;
+import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -12,22 +23,32 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.oit.OitPipelineSet;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.PrepareRenderBuffersEvent;
+import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import org.joml.Vector2f;
 
 /**
  * 色だけの図形を描く部品（呼ぶ側の形は 1.20.1・1.21.1 の Draw と同じ: begin → vertex → end / endLoop）。
  * 26.3 はその場で描けない（状態を集めてから後で描く）ので、頂点をためて四角に組み直し（ShapeQuads）、後で出す。
- * ワールド: SubmitCustomGeometryEvent の debugQuads（経路 B）。GUI: beginShapes〜endShapes の分を
+ * ワールド: 深度テストありは SubmitCustomGeometryEvent の debugQuads（経路 B）、depthTest(false) の間の分は
+ * 深度テストなしの pipeline で、渡された RenderPass に描く（経路 A）。GUI: beginShapes〜endShapes の分を
  * endShapes で 1 つの GUI の要素として出す。
  */
+@EventBusSubscriber(modid = WeakSpotMod.MODID, value = Dist.CLIENT)
 final class Draw {
 
     static final int QUADS = 0;
@@ -36,21 +57,41 @@ final class Draw {
     static final int TRIANGLE_STRIP = 3;
     static final int LINE_LOOP = 4;
 
+    private static final RenderPipeline NO_DEPTH = RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
+            .withLocation(Identifier.fromNamespaceAndPath(WeakSpotMod.MODID, "pipeline/debug_quads_no_depth"))
+            .withDepthStencilState(Optional.empty())
+            .build();
+    private static final OitPipelineSet OIT_NO_DEPTH = OitPipelineSet.builder(
+                    Identifier.fromNamespaceAndPath(WeakSpotMod.MODID, "debug_quads_no_depth"),
+                    RenderPipeline.builder(RenderPipelines.OIT_DEBUG_FILLED_SNIPPET))
+            .withoutDepthTest()
+            .build();
 
     /** 出す先。setPose(null) では消さない（endShapes がそのあとに出すため）。 */
     private static GuiGraphicsExtractor gui;
     private static boolean poseActive;
     private static boolean inGui;
+    private static boolean noDepth;
     private static int mode;
     private static final FloatArrayList SHAPE = new FloatArrayList();
     private static final FloatArrayList GUI_QUADS = new FloatArrayList();
     private static final FloatArrayList WORLD_QUADS = new FloatArrayList();
+    private static final FloatArrayList NO_DEPTH_QUADS = new FloatArrayList();
     /** 線の幅の半分（1 ピクセル）の、カメラからの距離 1 あたりの長さ。 */
     private static float worldHalfWidth;
     private static SubmitNodeCollector collector;
     private static PoseStack poseStack;
 
+    private static GpuBuffer noDepthBuffer;
+    private static GpuBufferSlice noDepthTransforms;
+    private static int noDepthQuads;
+
     private Draw() {
+    }
+
+    static void registerPipelines(RegisterRenderPipelinesEvent event) {
+        event.registerPipeline(NO_DEPTH);
+        event.registerOitPipelineSet(OIT_NO_DEPTH);
     }
 
     /** GUI に描く前に受け口の GuiGraphicsExtractor を渡し、描き終えたら null（頂点に pose を掛けるのをやめる）。 */
@@ -89,7 +130,7 @@ final class Draw {
             ShapeQuads.build(mode, SHAPE, true, 1.0F / (float) Minecraft.getInstance().getWindow().getGuiScale(),
                     GUI_QUADS);
         } else {
-            ShapeQuads.build(mode, SHAPE, false, worldHalfWidth, WORLD_QUADS);
+            ShapeQuads.build(mode, SHAPE, false, worldHalfWidth, noDepth ? NO_DEPTH_QUADS : WORLD_QUADS);
         }
         SHAPE.clear();
     }
@@ -125,6 +166,7 @@ final class Draw {
     }
 
     static void depthTest(boolean on) {
+        noDepth = !on;
     }
 
     /** ワールドの図形を集め始める（SubmitCustomGeometryEvent の受け口の最初）。 */
@@ -132,12 +174,15 @@ final class Draw {
         collector = event.getSubmitNodeCollector();
         poseStack = event.getPoseStack();
         WORLD_QUADS.clear();
+        NO_DEPTH_QUADS.clear();
+        noDepth = false;
         // 投影行列の m11 = 1 / tan(視野の縦の半分)。画面の縦の 2 / 高さ が 1 ピクセル
         float m11 = event.getLevelRenderState().cameraRenderState.projectionMatrix.m11();
         worldHalfWidth = 2.0F / (m11 * Math.max(1, Minecraft.getInstance().getWindow().getHeight()));
     }
 
     static void endWorldFrame() {
+        noDepth = false;
         if (WORLD_QUADS.isEmpty()) {
             return;
         }
@@ -148,6 +193,67 @@ final class Draw {
                         .setColor(data[i + 3], data[i + 4], data[i + 5], data[i + 6]);
             }
         });
+    }
+
+    /** 深度テストなしの分を GPU に送る（RenderPass の中では送れない）。同じフレームの SubmitCustomGeometryEvent より後に出る。 */
+    @SubscribeEvent
+    public static void onPrepareBuffers(PrepareRenderBuffersEvent event) {
+        noDepthQuads = 0;
+        int vertices = NO_DEPTH_QUADS.size() / ShapeQuads.STRIDE;
+        if (vertices < 4) {
+            return;
+        }
+        try (ByteBufferBuilder bytes = new ByteBufferBuilder(vertices * DefaultVertexFormat.POSITION_COLOR.getVertexSize())) {
+            BufferBuilder builder = new BufferBuilder(bytes, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_COLOR);
+            for (int i = 0; i + ShapeQuads.STRIDE <= NO_DEPTH_QUADS.size(); i += ShapeQuads.STRIDE) {
+                builder.addVertex(NO_DEPTH_QUADS.getFloat(i), NO_DEPTH_QUADS.getFloat(i + 1), NO_DEPTH_QUADS.getFloat(i + 2))
+                        .setColor(NO_DEPTH_QUADS.getFloat(i + 3), NO_DEPTH_QUADS.getFloat(i + 4),
+                                NO_DEPTH_QUADS.getFloat(i + 5), NO_DEPTH_QUADS.getFloat(i + 6));
+            }
+            try (MeshData mesh = builder.buildOrThrow()) {
+                ByteBuffer data = mesh.vertexBuffer();
+                int size = data.remaining();
+                if (noDepthBuffer == null || noDepthBuffer.size() < size) {
+                    if (noDepthBuffer != null) {
+                        noDepthBuffer.close();
+                    }
+                    noDepthBuffer = RenderSystem.getDevice().createBuffer(() -> "Weak Spot no-depth shapes",
+                            GpuBuffer.USAGE_VERTEX | GpuBuffer.USAGE_COPY_DST, Math.max(size, 2L * (noDepthBuffer == null ? 0 : noDepthBuffer.size())));
+                }
+                RenderSystem.getDevice().createCommandEncoder().writeToBuffer(noDepthBuffer.slice(0, size), data);
+            }
+        }
+        noDepthQuads = vertices / 4;
+        RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS).getBuffer(noDepthQuads * 6);
+        noDepthTransforms = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy());
+        NO_DEPTH_QUADS.clear();
+    }
+
+    /** 改良された透明度がオフのとき。 */
+    @SubscribeEvent
+    public static void onAfterWeather(RenderLevelStageEvent.AfterWeather event) {
+        drawNoDepth(event.getRenderPass(), NO_DEPTH);
+    }
+
+    /** 改良された透明度がオンのとき（OIT の段ごとに 1 回ずつ出る）。 */
+    @SubscribeEvent
+    public static void onOitTranslucent(RenderLevelStageEvent.OitTranslucent event) {
+        drawNoDepth(event.getRenderPass(), OIT_NO_DEPTH.getPipeline(event.getOitStage()));
+    }
+
+    private static void drawNoDepth(RenderPass pass, RenderPipeline pipeline) {
+        if (noDepthQuads == 0) {
+            return;
+        }
+        pass.pushDebugGroup(() -> "Weak Spot no-depth shapes");
+        pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+        RenderSystem.bindDefaultUniforms(pass);
+        pass.setUniform("DynamicTransforms", noDepthTransforms);
+        pass.setVertexBuffer(0, noDepthBuffer.slice());
+        RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
+        pass.setIndexBuffer(indices.getBuffer(), indices.type());
+        pass.drawIndexed(noDepthQuads * 6, 1, 0, 0, 0);
+        pass.popDebugGroup();
     }
 
     /** GUI の座標の四角（pose は掛けてある）。 */

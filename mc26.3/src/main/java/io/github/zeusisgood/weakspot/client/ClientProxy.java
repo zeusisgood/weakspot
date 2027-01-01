@@ -16,6 +16,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -27,6 +28,7 @@ public class ClientProxy extends CommonProxy {
 
     @Override
     public void init(IEventBus modBus, ModContainer container) {
+        modBus.addListener(RegisterRenderPipelinesEvent.class, Draw::registerPipelines);
         modBus.addListener(RegisterKeyMappingsEvent.class, event -> {
             event.registerCategory(KEYS);
             StatsKeyHandler.register(event);
