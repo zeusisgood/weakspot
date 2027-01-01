@@ -11,7 +11,7 @@ import io.github.zeusisgood.weakspot.config.WeakSpotConfig;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -30,8 +30,8 @@ public final class MoveHits {
 
     private static final int RECENT_TICKS = 10;
     /** 合計に (1 + 値) を掛ける。クライアントの視野の抑えも、この ID で見分ける。 */
-    public static final ResourceLocation SPRINT_MODIFIER =
-            ResourceLocation.fromNamespaceAndPath(WeakSpotMod.MODID, "sprint_boost");
+    public static final Identifier SPRINT_MODIFIER =
+            Identifier.fromNamespaceAndPath(WeakSpotMod.MODID, "sprint_boost");
     private static final SpeedModifier SPRINT_SPEED = new SpeedModifier(SPRINT_MODIFIER);
 
     private static final class State {

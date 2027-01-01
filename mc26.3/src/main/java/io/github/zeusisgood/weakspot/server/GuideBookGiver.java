@@ -9,7 +9,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -31,7 +31,7 @@ public final class GuideBookGiver {
     /** targetGiftVersion がない、的をもらったことのある人は、この版から更新したとみなす。 */
     private static final String FIRST_GIFT_FROM = "1.11.0";
     private static final int STARTER_TARGETS = 3;
-    private static final ResourceLocation TARGET_RECIPE = ResourceLocation.fromNamespaceAndPath(WeakSpotMod.MODID, "target");
+    private static final Identifier TARGET_RECIPE = Identifier.fromNamespaceAndPath(WeakSpotMod.MODID, "target");
 
     private GuideBookGiver() {
     }

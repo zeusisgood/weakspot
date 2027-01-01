@@ -6,7 +6,7 @@ import io.github.zeusisgood.weakspot.common.MiningStats;
 import io.github.zeusisgood.weakspot.common.TargetRules;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementProgress;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -95,7 +95,7 @@ public final class WeakSpotAdvancements {
     }
 
     private static AdvancementHolder find(ServerPlayer player, String name) {
-        return player.server.getAdvancements().get(ResourceLocation.fromNamespaceAndPath(WeakSpotMod.MODID, name));
+        return player.server.getAdvancements().get(Identifier.fromNamespaceAndPath(WeakSpotMod.MODID, name));
     }
 
     private static boolean isDone(ServerPlayer player, String name) {

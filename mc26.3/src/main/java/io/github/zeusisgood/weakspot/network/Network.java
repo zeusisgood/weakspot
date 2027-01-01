@@ -7,7 +7,7 @@ import java.util.function.Supplier;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -60,7 +60,7 @@ public final class Network {
 
     private static <T extends Message> CustomPacketPayload.Type<T> define(String name, Class<T> messageClass) {
         CustomPacketPayload.Type<T> type =
-                new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(WeakSpotMod.MODID, name));
+                new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(WeakSpotMod.MODID, name));
         TYPES.put(messageClass, type);
         return type;
     }

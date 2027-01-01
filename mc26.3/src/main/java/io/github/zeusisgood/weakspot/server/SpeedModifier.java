@@ -1,7 +1,7 @@
 package io.github.zeusisgood.weakspot.server;
 
 import io.github.zeusisgood.weakspot.common.TimedBoostMath;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -13,9 +13,9 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
  */
 final class SpeedModifier {
 
-    private final ResourceLocation id;
+    private final Identifier id;
 
-    SpeedModifier(ResourceLocation id) {
+    SpeedModifier(Identifier id) {
         this.id = id;
     }
 
