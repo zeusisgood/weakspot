@@ -25,6 +25,8 @@ jobs:
             java: '17'
           - mc: '1.21.1'
             java: '21'
+          - mc: '26.3'
+            java: '25'
     defaults:
       run:
         working-directory: mc${{ matrix.mc }}
