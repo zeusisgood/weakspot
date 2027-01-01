@@ -119,6 +119,7 @@ public final class ClientWeakSpotHandler {
     /** 当たり判定は毎フレーム 1 回出るここで（図形を出す SubmitCustomGeometryEvent より先に出る）。 */
     @SubscribeEvent
     public static void onExtractLevel(ExtractLevelRenderStateEvent event) {
+        Draw.countExtract();
         frameReady = false;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) {

@@ -40,6 +40,8 @@ import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import org.joml.Vector2f;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * 色だけの図形を描く部品（呼ぶ側の形は 1.20.1・1.21.1 の Draw と同じ: begin → vertex → end / endLoop）。
@@ -87,6 +89,31 @@ final class Draw {
     private static int noDepthQuads;
 
     private Draw() {
+    }
+
+    // shortcut: 実機確認（§4.4）で 1 フレーム 1 回かを見るためだけのログ。確認が済んだら消す
+    private static final Logger LOG = LoggerFactory.getLogger("weakspot/frames");
+    private static final int FRAME_REPORTS = 6;
+    private static int extracts;
+    private static int submits;
+    private static int prepares;
+    private static int reports;
+    private static long windowStart;
+
+    static void countExtract() {
+        extracts++;
+        long now = Util.getMillis();
+        if (windowStart == 0) {
+            windowStart = now;
+        } else if (now - windowStart >= 5000 && reports < FRAME_REPORTS) {
+            reports++;
+            LOG.info("5 s: extract {} / submit {} / prepare {} (improved transparency {})", extracts, submits, prepares,
+                    Minecraft.getInstance().gameRenderer.useImprovedTransparency());
+            extracts = 0;
+            submits = 0;
+            prepares = 0;
+            windowStart = now;
+        }
     }
 
     static void registerPipelines(RegisterRenderPipelinesEvent event) {
@@ -171,6 +198,7 @@ final class Draw {
 
     /** ワールドの図形を集め始める（SubmitCustomGeometryEvent の受け口の最初）。 */
     static void beginWorldFrame(SubmitCustomGeometryEvent event) {
+        submits++;
         collector = event.getSubmitNodeCollector();
         poseStack = event.getPoseStack();
         WORLD_QUADS.clear();
@@ -198,6 +226,7 @@ final class Draw {
     /** 深度テストなしの分を GPU に送る（RenderPass の中では送れない）。同じフレームの SubmitCustomGeometryEvent より後に出る。 */
     @SubscribeEvent
     public static void onPrepareBuffers(PrepareRenderBuffersEvent event) {
+        prepares++;
         noDepthQuads = 0;
         int vertices = NO_DEPTH_QUADS.size() / ShapeQuads.STRIDE;
         if (vertices < 4) {
