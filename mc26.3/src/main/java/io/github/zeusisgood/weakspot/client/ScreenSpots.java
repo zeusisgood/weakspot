@@ -65,7 +65,7 @@ final class ScreenSpots {
         MarkerShape shape = MarkerLook.shape(k.kind);
         double radius = k.radius();
         // 画面の溜まった描画（スロットのアイテム・文字）を先に出して、マーカーを上に重ねる
-        Draw.setPose(graphics.pose());
+        Draw.setPose(graphics);
         HudSpot.beginOverlay();
         if (trail) {
             for (MarkerMotion.Afterimage image : k.motion.afterimages(nowMs)) {

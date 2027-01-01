@@ -405,7 +405,7 @@ public final class TargetPlay {
     /** 図形を GUI の座標で描く間だけ、beginOverlay と GuiGraphicsExtractor の行列を使う。 */
     private static void beginShapes(GuiGraphicsExtractor g) {
         HudSpot.beginOverlay();
-        Draw.setPose(g.pose());
+        Draw.setPose(g);
     }
 
     private static void endShapes() {

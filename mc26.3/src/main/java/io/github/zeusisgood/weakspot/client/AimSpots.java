@@ -131,7 +131,7 @@ final class AimSpots {
                 continue;
             }
             // バニラの HUD の溜まった描画を先に出して、弱点を上に重ねる
-            Draw.setPose(graphics.pose());
+            Draw.setPose(graphics);
             HudSpot.beginOverlay();
             k.spot.draw(mc);
             if (gauge) {

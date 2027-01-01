@@ -359,7 +359,7 @@ final class ComboHud {
         float b = (rgb & 0xFF) / 255F;
         float a = (float) alpha;
         HudSpot.beginOverlay();
-        Draw.setPose(g.pose());
+        Draw.setPose(g);
         BufferBuilder buffer = Draw.begin(Draw.QUADS);
         Draw.vertex(buffer, x1, y2, 0, r, gr, b, a);
         Draw.vertex(buffer, x2, y2, 0, r, gr, b, a);
