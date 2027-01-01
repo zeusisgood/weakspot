@@ -15,9 +15,12 @@ import java.util.Random;
 import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.state.OptionsRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
@@ -36,6 +39,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 /**
  * 採掘と右クリックの弱点（作物・苗木、機械、動物、収穫）。弱点の位置は自分のクライアントだけが持ち、一度に 1 つだけ。
@@ -121,19 +125,31 @@ public final class ClientWeakSpotHandler {
     }
 
     /**
-     * ScreenProjection にこのフレームの行列を渡す。射影には、ワールドの描画と同じ画面の揺れ（被ダメージ・歩行）を
-     * GameRenderer.renderLevel と同じ条件・順で掛ける（cameraRenderState.projectionMatrix は揺れを掛ける前のもの）。
+     * ScreenProjection にこのフレームの行列を渡す。射影には、ワールドの描画と同じ画面の揺れ（被ダメージ・歩行）と
+     * 吐き気・ネザーポータルのゆがみを GameRenderer.renderLevel と同じ条件・順で掛ける
+     * （cameraRenderState.projectionMatrix はどちらも掛ける前のもの）。
      */
     static void captureFrame(ExtractLevelRenderStateEvent event) {
         CameraRenderState camera = event.getRenderState().cameraRenderState;
+        PlayerRenderState player = event.getRenderState().playerRenderState;
         GameRenderer renderer = Minecraft.getInstance().gameRenderer;
+        OptionsRenderState options = renderer.gameRenderState().optionsRenderState;
         PoseStack bob = new PoseStack();
         renderer.bobHurt(camera, bob);
-        if (renderer.gameRenderState().optionsRenderState.bobView) {
+        if (options.bobView) {
             renderer.bobView(camera, bob);
         }
-        ScreenProjection.onFrame(camera.viewRotationMatrix,
-                new Matrix4f(camera.projectionMatrix).mul(bob.last().pose()), event.getCamera().position());
+        Matrix4f projection = new Matrix4f(camera.projectionMatrix).mul(bob.last().pose());
+        float spinning = Math.max(player.portalEffectIntensity, player.nauseaEffectIntensity)
+                * (options.screenEffectScale * options.screenEffectScale);
+        if (spinning > 0.0F) {
+            float skew = 5.0F / (spinning * spinning + 5.0F) - spinning * 0.04F;
+            skew *= skew;
+            Vector3f axis = new Vector3f(0.0F, Mth.SQRT_OF_TWO / 2.0F, Mth.SQRT_OF_TWO / 2.0F);
+            float angle = player.spinningEffectAngle * Mth.DEG_TO_RAD;
+            projection.rotate(angle, axis).scale(1.0F / skew, 1.0F, 1.0F).rotate(-angle, axis);
+        }
+        ScreenProjection.onFrame(camera.viewRotationMatrix, projection, event.getCamera().position());
     }
 
     /** 当たり判定は毎フレーム 1 回出るここで（図形を出す SubmitCustomGeometryEvent より先に出る）。 */
