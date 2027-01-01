@@ -18,16 +18,18 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.equipment.Equippable;
 
 /**
  * 右クリックで何もしないアイテム（ツルハシ・斧・剣・棒・インゴットなど）を持っていても、手が空いているとみなす。
  * 何もしないかは、アイテムのクラス（Item より下の親を含む）が右クリックの処理を上書きしていないかで、自動で見分ける
  * （Mod のアイテムにも効く）。クライアントとサーバーで同じ判定を使う。
- * 1.21.1 のバニラで確かめた: 食べ物は Item.use そのもので食べる（クラスは上書きしない）ので、食べ物の部品で見分ける。
+ * 26.3 のバニラで確かめた: Item.use / useOn そのものが部品で動く（食べ物・飲み物、防具の付け替え、盾、槍、
+ * 斧・シャベル・クワのブロックの変換）ので、クラスを上書きしていないアイテムも部品で見分ける（usesComponent）。
  */
 public final class HeldItems {
 
-    /** 1.21.1 は動いているときも Mojang の名前。onItemUseFirst は NeoForge が足したもの。 */
+    /** 26.3 は動いているときも Mojang の名前。onItemUseFirst は NeoForge が足したもの。 */
     private static final Set<String> RIGHT_CLICK_METHODS = new HashSet<>(Arrays.asList(
             "useOn", "use", "interactLivingEntity", "onItemUseFirst"));
 
@@ -45,11 +47,19 @@ public final class HeldItems {
             return false;
         }
         Item item = stack.getItem();
-        if (item instanceof BlockItem || stack.has(DataComponents.FOOD)
+        if (item instanceof BlockItem || usesComponent(stack)
                 || settings.heldItemExcludes.contains(BuiltInRegistries.ITEM.getKey(item).toString())) {
             return false;
         }
         return DOES_NOTHING.computeIfAbsent(item.getClass(), HeldItems::doesNothing);
+    }
+
+    /** Item.use / useOn が部品で何かする（26.3 の Item.use・useOn と同じ条件）。 */
+    static boolean usesComponent(ItemStack stack) {
+        Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
+        return stack.has(DataComponents.CONSUMABLE) || equippable != null && equippable.swappable()
+                || stack.has(DataComponents.BLOCKS_ATTACKS) || stack.has(DataComponents.KINETIC_WEAPON)
+                || stack.has(DataComponents.BLOCK_TRANSFORMER);
     }
 
     /** isFree に加えて、その動物が反応するアイテム（餌など）を外す。 */
