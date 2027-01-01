@@ -1,5 +1,6 @@
 package io.github.zeusisgood.weakspot;
 
+import com.mojang.serialization.MapCodec;
 import java.util.function.Supplier;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -19,9 +20,12 @@ public final class Registration {
 
     public static final DeferredItem<ItemTarget> TARGET = ITEMS.register("target", ItemTarget::new);
 
-    /** 統計・節目・的当ての記録など。死んでも残す（1.12.2 の PlayerPersisted と同じ）。 */
+    /**
+     * 統計・節目・的当ての記録など。死んでも残す（1.12.2 の PlayerPersisted と同じ）。
+     * assumeMapUnsafe で中身のタグをそのまま neoforge:attachments の weakspot:player_data に置く（1.21.1 の CompoundTag.CODEC と同じ形。1 段深くしない）。
+     */
     public static final Supplier<AttachmentType<CompoundTag>> PLAYER_DATA = ATTACHMENTS.register("player_data",
-            () -> AttachmentType.builder(() -> new CompoundTag()).serialize(CompoundTag.CODEC).copyOnDeath().build());
+            () -> AttachmentType.builder(() -> new CompoundTag()).serialize(MapCodec.assumeMapUnsafe(CompoundTag.CODEC)).copyOnDeath().build());
 
     private Registration() {
     }
