@@ -41,12 +41,12 @@ final class VillagerBreedHints {
         }
         List<Reason> reasons = reasons(villager);
         List<Line> lines = lines(villager, reasons, settings);
-        player.displayClientMessage(component(lines)
-                .withStyle(reasons.isEmpty() ? ChatFormatting.GREEN : ChatFormatting.GOLD), true);
+        player.sendOverlayMessage(component(lines)
+                .withStyle(reasons.isEmpty() ? ChatFormatting.GREEN : ChatFormatting.GOLD));
     }
 
     private static List<Reason> reasons(Villager villager) {
-        Villager mate = villager.level().getNearestEntity(Villager.class,
+        Villager mate = ((ServerLevel) villager.level()).getNearestEntity(Villager.class,
                 TargetingConditions.forNonCombat(), villager,
                 villager.getX(), villager.getY(), villager.getZ(),
                 villager.getBoundingBox().inflate(VillagerBreeding.MATE_RANGE, VillagerBreeding.MATE_RANGE_Y,

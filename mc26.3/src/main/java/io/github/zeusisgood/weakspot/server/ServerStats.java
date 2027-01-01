@@ -52,7 +52,7 @@ public final class ServerStats {
 
     /** このヒットを数えたあとの数を返す。 */
     public static int countStreak(ServerPlayer player) {
-        long now = player.server.getTickCount();
+        long now = player.level().getServer().getTickCount();
         int count = STREAKS.computeIfAbsent(player.getUUID(), id -> new HitStreak()).hit(now);
         long bestBefore = total(player).maxStreak;
         record(player, stats -> stats.recordStreak(count));
@@ -67,7 +67,7 @@ public final class ServerStats {
     /** 数えない。収穫のおまけは、収穫できたときだけヒットに数えるので、先に見る。 */
     public static int peekStreak(ServerPlayer player) {
         HitStreak streak = STREAKS.get(player.getUUID());
-        long now = player.server.getTickCount();
+        long now = player.level().getServer().getTickCount();
         return streak == null ? 1 : streak.count(now) + 1;
     }
 
@@ -115,7 +115,7 @@ public final class ServerStats {
     public static StatsMessage message(ServerPlayer player) {
         List<String> names = new ArrayList<>();
         List<Long> scores = new ArrayList<>();
-        MinecraftServer server = player.getServer();
+        MinecraftServer server = player.level().getServer();
         if (server != null) {
             for (Leaderboard.Entry entry : Leaderboard.ranking(server, Leaderboard.Category.TARGET)) {
                 if (names.size() >= TOP_SHOWN) {

@@ -35,7 +35,7 @@ public final class WeakSpotMod {
 
     public WeakSpotMod(IEventBus modBus, ModContainer container) {
         configExistedAtStart = FMLPaths.CONFIGDIR.get().resolve(MODID + "-client.toml").toFile().exists();
-        proxy = FMLEnvironment.dist.isClient() ? newClientProxy() : new CommonProxy();
+        proxy = FMLEnvironment.getDist().isClient() ? newClientProxy() : new CommonProxy();
         WeakSpotConfig.register(container);
         modBus.addListener(ModConfigEvent.Loading.class, WeakSpotConfig::onLoad);
         modBus.addListener(ModConfigEvent.Reloading.class, WeakSpotConfig::onLoad);

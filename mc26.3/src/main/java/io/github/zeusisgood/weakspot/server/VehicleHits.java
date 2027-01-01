@@ -75,7 +75,7 @@ public final class VehicleHits {
 
     @SubscribeEvent
     public static void onLevelTick(LevelTickEvent.Post event) {
-        if (event.getLevel().isClientSide || BOOSTS.isEmpty()) {
+        if (event.getLevel().isClientSide() || BOOSTS.isEmpty()) {
             return;
         }
         for (Iterator<Map.Entry<Entity, Boost>> it = BOOSTS.entrySet().iterator(); it.hasNext(); ) {

@@ -197,7 +197,7 @@ public final class BowDraw {
     private static void onTridentRelease(Player player, ItemStack stack, double multiplier) {
         float strength = EnchantmentHelper.getTridentSpinAttackStrength(stack, player);
         if (!(strength > 0)) {
-            if (!player.level().isClientSide) {
+            if (!player.level().isClientSide()) {
                 LOOSED.put(player, new Loose(multiplier, player.level().getGameTime()));
             }
             return;
@@ -212,7 +212,7 @@ public final class BowDraw {
 
     /** サーバー。バニラが装填できる（矢がある）ときだけ書く。書いた値はクライアントに同期される（ゲージのため）。 */
     private static void onCrossbowLoad(Player player, ItemStack stack, int hits) {
-        if (player.level().isClientSide || CrossbowItem.isCharged(stack) || player.getProjectile(stack).isEmpty()) {
+        if (player.level().isClientSide() || CrossbowItem.isCharged(stack) || player.getProjectile(stack).isEmpty()) {
             return;
         }
         CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt(CROSSBOW_OVERCHARGE, hits));
@@ -227,7 +227,7 @@ public final class BowDraw {
             event.setCharge(event.getCharge() + BowMath.addedTicks(event.getCharge(), ticks));
         }
         Integer hits = OVERCHARGE.remove(player);
-        if (hits != null && hits > 0 && !player.level().isClientSide && PlayerRules.canUse(player)) {
+        if (hits != null && hits > 0 && !player.level().isClientSide() && PlayerRules.canUse(player)) {
             LOOSED.put(player, new Loose(BowMath.overchargeMultiplier(hits), player.level().getGameTime()));
         }
     }
@@ -237,7 +237,7 @@ public final class BowDraw {
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
         Player player = event.getEntity();
         ItemStack stack = event.getItemStack();
-        if (player.level().isClientSide || !(stack.getItem() instanceof CrossbowItem)) {
+        if (player.level().isClientSide() || !(stack.getItem() instanceof CrossbowItem)) {
             return;
         }
         int hits = crossbowOvercharge(stack);
@@ -270,7 +270,7 @@ public final class BowDraw {
         if (projectile instanceof ThrownTrident || projectile instanceof FireworkRocketEntity) {
             projectile.getPersistentData().putDouble(DAMAGE_MULTIPLIER, loose.multiplier);
         } else if (projectile instanceof AbstractArrow arrow) {
-            arrow.setBaseDamage(arrow.getBaseDamage() * loose.multiplier);
+            arrow.setBaseDamage(arrow.baseDamage * loose.multiplier);
         }
     }
 

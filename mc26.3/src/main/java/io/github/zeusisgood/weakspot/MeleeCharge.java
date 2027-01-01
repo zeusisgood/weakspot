@@ -82,7 +82,7 @@ public final class MeleeCharge {
         if (critical) {
             event.setDamageMultiplier(multiplier);
         }
-        if (player.level().isClientSide || !(player instanceof ServerPlayer serverPlayer)) {
+        if (player.level().isClientSide() || !(player instanceof ServerPlayer serverPlayer)) {
             return;
         }
         if (!critical) {

@@ -42,7 +42,7 @@ public final class HeldCharge {
         Charge charge = current(player);
         if (charge == null) {
             charge = new Charge();
-            charge.slot = player.getInventory().selected;
+            charge.slot = player.getInventory().getSelectedSlot();
             charge.item = player.getMainHandItem().getItem();
             charges.put(player, charge);
         }
@@ -78,7 +78,7 @@ public final class HeldCharge {
     /** 持ち替えていたら消して null。 */
     private Charge current(Player player) {
         Charge charge = charges.get(player);
-        if (charge != null && (charge.slot != player.getInventory().selected
+        if (charge != null && (charge.slot != player.getInventory().getSelectedSlot()
                 || charge.item != player.getMainHandItem().getItem())) {
             charges.remove(player);
             return null;

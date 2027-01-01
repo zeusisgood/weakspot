@@ -95,7 +95,7 @@ public final class WeakSpotAdvancements {
     }
 
     private static AdvancementHolder find(ServerPlayer player, String name) {
-        return player.server.getAdvancements().get(Identifier.fromNamespaceAndPath(WeakSpotMod.MODID, name));
+        return player.level().getServer().getAdvancements().get(Identifier.fromNamespaceAndPath(WeakSpotMod.MODID, name));
     }
 
     private static boolean isDone(ServerPlayer player, String name) {

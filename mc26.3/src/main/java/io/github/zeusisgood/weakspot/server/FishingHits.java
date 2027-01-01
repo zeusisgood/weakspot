@@ -64,7 +64,7 @@ public final class FishingHits {
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
-        if (player.level().isClientSide) {
+        if (player.level().isClientSide()) {
             return;
         }
         FishingHook hook = player.fishing;

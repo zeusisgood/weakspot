@@ -2,9 +2,9 @@
     "type": "minecraft:crafting_shapeless",
     "category": "misc",
     "ingredients": [
-        {"item": "minecraft:stick"},
-        {"tag": "minecraft:wool"},
-        {"item": "minecraft:redstone"}
+        "minecraft:stick",
+        "#minecraft:wool",
+        "minecraft:redstone"
     ],
     "result": {"id": "weakspot:target", "count": 1}
 }

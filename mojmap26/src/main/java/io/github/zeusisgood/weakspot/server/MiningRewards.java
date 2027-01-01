@@ -69,7 +69,7 @@ public final class MiningRewards {
 
     /** 受け取った側は showOthersMilestones で消せる（OthersMilestoneFilter）。 */
     private static void broadcast(ServerPlayer player, String type, HitKind kind, long milestone) {
-        MinecraftServer server = player.getServer();
+        MinecraftServer server = player.level().getServer();
         if (server == null) {
             return;
         }
@@ -89,7 +89,7 @@ public final class MiningRewards {
 
     /** 最大コンボを超えたときだけ。受け取った側は showOthersMilestones で消せる。 */
     static void broadcastCombo(ServerPlayer player, int combo) {
-        MinecraftServer server = player.getServer();
+        MinecraftServer server = player.level().getServer();
         if (server == null) {
             return;
         }

@@ -6,13 +6,17 @@ import io.github.zeusisgood.weakspot.WeakSpotMod;
 import io.github.zeusisgood.weakspot.config.WeakSpotConfig;
 import java.util.List;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -31,7 +35,8 @@ public final class GuideBookGiver {
     /** targetGiftVersion がない、的をもらったことのある人は、この版から更新したとみなす。 */
     private static final String FIRST_GIFT_FROM = "1.11.0";
     private static final int STARTER_TARGETS = 3;
-    private static final Identifier TARGET_RECIPE = Identifier.fromNamespaceAndPath(WeakSpotMod.MODID, "target");
+    private static final ResourceKey<Recipe<?>> TARGET_RECIPE =
+            ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(WeakSpotMod.MODID, "target"));
 
     private GuideBookGiver() {
     }
@@ -93,7 +98,7 @@ public final class GuideBookGiver {
     /** いっぱいなら足元に落とす。 */
     private static void give(Player player, ItemStack stack) {
         if (!player.getInventory().add(stack)) {
-            player.drop(stack, false);
+            player.drop(stack, false, Prediction.SERVER_ONLY);
         }
     }
 

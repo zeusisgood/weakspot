@@ -25,7 +25,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
-import org.joml.Vector3f;
 
 /**
  * Random Things の Time in a Bottle と同じ方式。ヒットした機械の位置と残り時間をメモリにだけ記録し
@@ -108,11 +107,10 @@ public final class MachineAccelerator {
     private static void spawnParticles(ServerLevel world, BlockPos pos, int count, double multiplier) {
         int rgb = MachineParticles.colorFor(
                 MachineParticles.comboFactor(multiplier, WeakSpotConfig.server.machine.machineBoostMultiplier));
-        DustParticleOptions dust = new DustParticleOptions(
-                new Vector3f((rgb >> 16 & 0xFF) / 255f, (rgb >> 8 & 0xFF) / 255f, (rgb & 0xFF) / 255f), 1.0f);
+        DustParticleOptions dust = new DustParticleOptions(rgb, 1.0f);
         VoxelShape shape = world.getBlockState(pos).getShape(world, pos);
         AABB box = (shape.isEmpty() ? new AABB(0, 0, 0, 1, 1, 1) : shape.bounds()).move(pos);
-        RandomSource rand = world.random;
+        RandomSource rand = world.getRandom();
         for (int i = 0; i < count; i++) {
             double x = box.minX + rand.nextDouble() * (box.maxX - box.minX);
             double y = box.minY + rand.nextDouble() * (box.maxY - box.minY);
@@ -128,7 +126,7 @@ public final class MachineAccelerator {
             for (ServerPlayer viewer : world.players()) {
                 if (ServerSwitches.isParticlesVisible(viewer)
                         && viewer.distanceToSqr(x, y, z) <= PARTICLE_RANGE * PARTICLE_RANGE) {
-                    world.sendParticles(viewer, dust, false, x, y, z, 1, 0, 0, 0, 0);
+                    world.sendParticles(viewer, dust, false, false, x, y, z, 1, 0, 0, 0, 0);
                 }
             }
         }

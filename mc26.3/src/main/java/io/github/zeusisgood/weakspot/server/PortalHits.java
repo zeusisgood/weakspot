@@ -30,7 +30,7 @@ public final class PortalHits {
         }
         int combo = HitGate.accept(player, HitKind.PORTAL, player.blockPosition(), streak);
         int added = (int) Math.round(WeakSpotConfig.server.portal.portalHitTicks * ComboFactor.factor(combo));
-        portal.portalTime = Math.min(portal.portal.getPortalTransitionTime(player.serverLevel(), player),
+        portal.portalTime = Math.min(portal.portal.getPortalTransitionTime(player.level(), player),
                 portal.portalTime + added);
     }
 }

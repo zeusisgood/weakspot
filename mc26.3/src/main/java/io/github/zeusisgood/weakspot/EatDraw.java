@@ -2,7 +2,7 @@ package io.github.zeusisgood.weakspot;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -23,8 +23,8 @@ public final class EatDraw {
     }
 
     private static boolean isFood(ItemStack stack) {
-        UseAnim action = stack.getUseAnimation();
-        return action == UseAnim.EAT || action == UseAnim.DRINK;
+        ItemUseAnimation action = stack.getUseAnimation();
+        return action == ItemUseAnimation.EAT || action == ItemUseAnimation.DRINK;
     }
 
     public static void add(LivingEntity entity, int ticks) {

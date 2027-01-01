@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -27,8 +28,8 @@ public final class FallDamage {
 
     /** 体力の点。 */
     public static double expected(Player player, double fallDistance) {
-        return FallMath.damage(fallDistance, level(player.getEffect(MobEffects.JUMP)),
-                level(player.getEffect(MobEffects.DAMAGE_RESISTANCE)), protection(player));
+        return FallMath.damage(fallDistance, level(player.getEffect(MobEffects.JUMP_BOOST)),
+                level(player.getEffect(MobEffects.RESISTANCE)), protection(player));
     }
 
     /**
@@ -42,7 +43,11 @@ public final class FallDamage {
         Holder<Enchantment> featherFalling = enchantment(player.level(), Enchantments.FEATHER_FALLING);
         Holder<Enchantment> protection = enchantment(player.level(), Enchantments.PROTECTION);
         int total = 0;
-        for (ItemStack armor : player.getArmorSlots()) {
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            if (slot.getType() != EquipmentSlot.Type.HUMANOID_ARMOR) {
+                continue;
+            }
+            ItemStack armor = player.getItemBySlot(slot);
             if (featherFalling != null) {
                 total += 3 * EnchantmentHelper.getItemEnchantmentLevel(featherFalling, armor);
             }
@@ -55,7 +60,7 @@ public final class FallDamage {
 
     private static Holder<Enchantment> enchantment(Level level,
                                                    net.minecraft.resources.ResourceKey<Enchantment> key) {
-        return level.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolder(key).orElse(null);
+        return level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(key).orElse(null);
     }
 
     public static FallMath.Outlook outlook(Player player, double fallDistance) {
@@ -79,7 +84,7 @@ public final class FallDamage {
         int x = Mth.floor(player.getX());
         int z = Mth.floor(player.getZ());
         int top = Mth.floor(player.getY());
-        int bottom = Math.max(world.getMinBuildHeight(), top - (int) MAX_DROP);
+        int bottom = Math.max(world.getMinY(), top - (int) MAX_DROP);
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int y = top; y >= bottom; y--) {
             pos.set(x, y, z);

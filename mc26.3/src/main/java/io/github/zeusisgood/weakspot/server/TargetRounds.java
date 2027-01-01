@@ -48,7 +48,7 @@ public final class TargetRounds {
     }
 
     private static long now(ServerPlayer player) {
-        return player.server.getTickCount();
+        return player.level().getServer().getTickCount();
     }
 
     /**
@@ -174,7 +174,7 @@ public final class TargetRounds {
     /** hits が負なら終わった。 */
     private static void tellOthers(ServerPlayer player, int hits) {
         OtherTargetMessage message = new OtherTargetMessage(player.getId(), hits);
-        for (ServerPlayer other : player.serverLevel().players()) {
+        for (ServerPlayer other : player.level().players()) {
             if (other != player && other.distanceToSqr(player) <= OTHERS_RANGE * OTHERS_RANGE) {
                 WeakSpotMod.network.sendTo(message, other);
             }

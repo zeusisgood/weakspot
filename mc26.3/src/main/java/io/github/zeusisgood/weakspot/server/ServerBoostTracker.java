@@ -253,7 +253,7 @@ public final class ServerBoostTracker {
     public static void onBreakSpeed(PlayerEvent.BreakSpeed event) {
         Player player = event.getEntity();
         BlockPos pos = event.getPosition().orElse(null);
-        if (player.level().isClientSide || pos == null || !ServerSwitches.isEnabled(player, HitKind.MINING)) {
+        if (player.level().isClientSide() || pos == null || !ServerSwitches.isEnabled(player, HitKind.MINING)) {
             return;
         }
         Mining mining = MINING.get(player.getUUID());

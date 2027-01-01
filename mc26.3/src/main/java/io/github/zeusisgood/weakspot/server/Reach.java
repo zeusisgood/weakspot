@@ -18,10 +18,10 @@ public final class Reach {
 
     /** 読み込まれていない座標を読むと、チャンクの読み込み・生成が走るので、距離より先に確かめる。 */
     public static boolean block(Player player, BlockPos pos) {
-        return player.level().isLoaded(pos) && player.canInteractWithBlock(pos, MARGIN);
+        return player.level().isLoaded(pos) && player.isWithinBlockInteractionRange(pos, MARGIN);
     }
 
     public static boolean entity(Player player, Entity entity) {
-        return player.canInteractWithEntity(entity, MARGIN);
+        return player.isWithinEntityInteractionRange(entity, MARGIN);
     }
 }

@@ -41,7 +41,7 @@ final class HarvestHits {
         }
         ItemStack tool = player.getMainHandItem();
         List<ItemStack> drops = Block.getDrops(state, world, pos, null, player, tool);
-        ItemStack seed = state.getBlock().getCloneItemStack(world, pos, state);
+        ItemStack seed = state.getCloneItemStack(world, pos, false);
         List<ItemEntity> result = new ArrayList<>();
         boolean seedUsed = false;
         double factor = WeakSpotConfig.server.harvest.harvestComboBonus ? ComboFactor.factor(combo) : 1;

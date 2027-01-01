@@ -77,7 +77,7 @@ public final class ScheduledTicks {
         if (!state.is(block)) {
             return;
         }
-        state.tick(level, pos, level.random);
+        state.tick(level, pos, level.getRandom());
         if (dispenser) {
             // 次の信号なら、前の信号の残りは捨てて出し直す
             Map<BlockPos, Burst> bursts = BURSTS.computeIfAbsent(level.dimension(), d -> new HashMap<>());
@@ -117,7 +117,7 @@ public final class ScheduledTicks {
                 dispenser.dispenseFrom(level, state, pos);
             } else {
                 // クラフターの予約の処理は、作る 1 回だけ
-                state.tick(level, pos, level.random);
+                state.tick(level, pos, level.getRandom());
             }
             burst.left--;
             burst.nextTick = now + ScheduledBoost.BURST_INTERVAL_TICKS;

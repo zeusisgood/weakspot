@@ -205,6 +205,6 @@ public final class GuideBook {
     /** page は 1 から数える。 */
     private static MutableComponent link(MutableComponent component, int page) {
         return component.withStyle(style -> style.withClickEvent(
-                new ClickEvent(ClickEvent.Action.CHANGE_PAGE, String.valueOf(page))));
+                new ClickEvent.ChangePage(page)));
     }
 }

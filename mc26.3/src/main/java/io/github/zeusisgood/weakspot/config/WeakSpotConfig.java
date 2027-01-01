@@ -25,7 +25,7 @@ import org.slf4j.LoggerFactory;
  * <p>
  * 項目は 1.12.2 と同じ ServerConfig・ClientConfig のフィールドで持ち、そこから ModConfigSpec を作る（コードからは
  * 1.12.2 と同じく WeakSpotConfig.server.mining.boostMultiplier の形で読む）。ファイルは config/weakspot-server.toml
- * （COMMON。ワールドごとの serverconfig/ に置かず、Modpack の作者・サーバーの管理者が 1 か所で直せるように）と
+ * （LOCAL。ワールドごとの serverconfig/ に置かず、Modpack の作者・サーバーの管理者が 1 か所で直せるように）と
  * config/weakspot-client.toml。
  */
 public final class WeakSpotConfig {
@@ -45,7 +45,7 @@ public final class WeakSpotConfig {
     public static void register(ModContainer container) {
         serverSpec = buildSpec("server");
         clientSpec = buildSpec("client");
-        container.registerConfig(ModConfig.Type.COMMON, serverSpec, WeakSpotMod.MODID + "-server.toml");
+        container.registerConfig(ModConfig.Type.LOCAL, serverSpec, WeakSpotMod.MODID + "-server.toml");
         container.registerConfig(ModConfig.Type.CLIENT, clientSpec, WeakSpotMod.MODID + "-client.toml");
     }
 

@@ -33,7 +33,7 @@ public final class HitGate {
     public static boolean request(ServerPlayer player, RequestLimit request) {
         return REQUESTS.computeIfAbsent(request, r -> new HashMap<>())
                 .computeIfAbsent(player.getUUID(), id -> new HitBudget())
-                .tryUse(player.server.getTickCount(), request.interval);
+                .tryUse(player.level().getServer().getTickCount(), request.interval);
     }
 
     /** プレイヤーの一時オフ・種類ごとのオフも見る。アドベンチャーと観戦は受け付けない（クリエイティブは受け付ける。理由は PlayerRules）。 */

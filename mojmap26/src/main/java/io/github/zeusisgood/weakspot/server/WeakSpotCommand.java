@@ -17,6 +17,8 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permission;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.entity.Entity;
 
 /**
@@ -25,8 +27,7 @@ import net.minecraft.world.entity.Entity;
  */
 public final class WeakSpotCommand {
 
-    /** OP。 */
-    private static final int ADMIN_LEVEL = 2;
+    private static final Permission ADMIN = Permissions.COMMANDS_GAMEMASTER;
     private static final int TOP_SHOWN = 10;
     private static final SimpleCommandExceptionType TOP_USAGE =
             new SimpleCommandExceptionType(Component.translatable("weakspot.command.usage.top"));
@@ -40,7 +41,7 @@ public final class WeakSpotCommand {
         dispatcher.register(Commands.literal("weakspot")
                 .executes(ctx -> {
                     CommandSourceStack source = ctx.getSource();
-                    source.sendSystemMessage(Component.translatable(source.hasPermission(ADMIN_LEVEL)
+                    source.sendSystemMessage(Component.translatable(source.permissions().hasPermission(ADMIN)
                             ? "weakspot.command.usage" : "weakspot.command.usage.everyone"));
                     return 1;
                 })
@@ -50,13 +51,13 @@ public final class WeakSpotCommand {
                                 .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(categoryKeys(), builder))
                                 .executes(ctx -> showTop(ctx.getSource(),
                                         category(StringArgumentType.getString(ctx, "category"))))))
-                .then(Commands.literal("stats").requires(source -> source.hasPermission(ADMIN_LEVEL))
+                .then(Commands.literal("stats").requires(source -> source.permissions().hasPermission(ADMIN))
                         .then(Commands.argument("player", EntityArgument.player())
                                 .executes(ctx -> showStats(ctx.getSource(), EntityArgument.getPlayer(ctx, "player")))))
-                .then(Commands.literal("reset").requires(source -> source.hasPermission(ADMIN_LEVEL))
+                .then(Commands.literal("reset").requires(source -> source.permissions().hasPermission(ADMIN))
                         .then(Commands.argument("player", EntityArgument.player())
                                 .executes(ctx -> reset(ctx.getSource(), EntityArgument.getPlayer(ctx, "player")))))
-                .then(Commands.literal("reload").requires(source -> source.hasPermission(ADMIN_LEVEL))
+                .then(Commands.literal("reload").requires(source -> source.permissions().hasPermission(ADMIN))
                         .executes(ctx -> reload(ctx.getSource()))));
     }
 

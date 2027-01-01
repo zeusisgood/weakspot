@@ -67,21 +67,12 @@ public final class AnimalTargets {
         }
     }
 
-    /** Mod の動物は、素手の右クリックの動作を interactAt で持つことがあるので、こちらも止める。 */
-    @SubscribeEvent(priority = EventPriority.HIGH)
-    public static void onEntityInteractSpecific(PlayerInteractEvent.EntityInteractSpecific event) {
-        if (cancelIfWeakSpotApplies(event.getEntity(), event.getLevel(), event.getTarget())) {
-            event.setCanceled(true);
-            event.setCancellationResult(InteractionResult.SUCCESS);
-        }
-    }
-
     /**
      * サーバーは動いているタイマーを自分で調べる。クライアントは、サーバーの返事（AnimalStates）を覚えているときだけ止める。
      * 覚えていなくても、クライアントが送ったパケットをサーバーが止めるので、バニラの動作は起きない。
      */
     private static boolean cancelIfWeakSpotApplies(Player player, Level world, Entity target) {
-        if (world.isClientSide ? !WeakSpotMod.proxy.isKindEnabled(HitKind.ANIMAL)
+        if (world.isClientSide() ? !WeakSpotMod.proxy.isKindEnabled(HitKind.ANIMAL)
                 : !ServerSwitches.isEnabled(player, HitKind.ANIMAL)) {
             return false;
         }
@@ -90,7 +81,7 @@ public final class AnimalTargets {
             return false;
         }
         // 繁殖ヒントを読めるように、タイマーがなくても取引画面を開かない（しゃがまなければ開く）
-        return target instanceof Villager || (world.isClientSide
+        return target instanceof Villager || (world.isClientSide()
                 ? WeakSpotMod.proxy.animalWeakSpotActive(target.getId())
                 : AnimalHits.hasActiveTimer(target, settings));
     }

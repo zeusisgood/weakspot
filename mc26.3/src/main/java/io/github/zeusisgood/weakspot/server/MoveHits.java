@@ -57,7 +57,7 @@ public final class MoveHits {
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
-        if (player.level().isClientSide) {
+        if (player.level().isClientSide()) {
             return;
         }
         long now = player.level().getGameTime();
@@ -151,7 +151,7 @@ public final class MoveHits {
             }
             // 着地のダメージは、サーバーがこの値から決める。落ち始めに当てた分は負の「貯め」として着地まで残す
             // （0 で止めると、早く当てた分が無駄になり、クライアントの見込みともずれる）
-            player.fallDistance = (float) Math.max(FallDamage.MIN_FALL, player.fallDistance
+            player.fallDistance = Math.max(FallDamage.MIN_FALL, player.fallDistance
                     - WeakSpotConfig.server.fall.fallReduceBlocks * ComboFactor.factor(combo));
         }
     }

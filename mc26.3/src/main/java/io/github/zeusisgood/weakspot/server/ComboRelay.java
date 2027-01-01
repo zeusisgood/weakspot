@@ -75,7 +75,7 @@ public final class ComboRelay {
     /** clientStreak はクライアントのヒット後の数。比べるだけで、サーバーの数をこれに合わせることはしない。 */
     static void checkOwn(ServerPlayer player, int clientStreak) {
         Own own = OWN.computeIfAbsent(player.getUUID(), id -> new Own());
-        own.lastHitTick = player.server.getTickCount();
+        own.lastHitTick = player.level().getServer().getTickCount();
         own.mismatched = ComboSync.mismatched(clientStreak, serverCount(player, own.lastHitTick),
                 ServerBoostTracker.hasReservation(player));
     }

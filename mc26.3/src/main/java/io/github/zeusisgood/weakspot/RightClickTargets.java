@@ -18,6 +18,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.CocoaBlock;
 import net.minecraft.world.level.block.CropBlock;
@@ -129,7 +130,7 @@ public final class RightClickTargets {
             return !COLUMN_BLOCKS.contains(name) || hasColumnRoom(world, pos, block);
         }
         if (block instanceof BonemealableBlock growable) {
-            return growable.isValidBonemealTarget(world, pos, state);
+            return growable.isValidBonemealTarget(world, pos, state, BonemealSource.INTERACTION);
         }
         return false;
     }
@@ -212,7 +213,7 @@ public final class RightClickTargets {
 
     /** クライアントは接続中ならサーバーの値。 */
     public static SyncedSettings settings(Level world) {
-        return world.isClientSide ? WeakSpotMod.proxy.clientSettings() : SyncedSettings.server();
+        return world.isClientSide() ? WeakSpotMod.proxy.clientSettings() : SyncedSettings.server();
     }
 
     /**
@@ -225,13 +226,13 @@ public final class RightClickTargets {
         Level world = event.getLevel();
         HitKind kind = classify(world, player, event.getPos(), settings(world));
         if (kind == null
-                || (world.isClientSide ? !WeakSpotMod.proxy.isKindEnabled(kind) : !ServerSwitches.isEnabled(player, kind))) {
+                || (world.isClientSide() ? !WeakSpotMod.proxy.isKindEnabled(kind) : !ServerSwitches.isEnabled(player, kind))) {
             // 弱点の一時オフ・その種類のオフは、通常の右クリックのまま。サーバーは、クライアントから届いた状態を見る
             return;
         }
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
-        if (!world.isClientSide) {
+        if (!world.isClientSide()) {
             RightClickHits.onRightClick(player, event.getPos());
         }
     }

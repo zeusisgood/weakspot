@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.world.level.block.MushroomBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -49,7 +50,7 @@ public final class RightClickHits {
             return;
         }
         Clicking clicking = CLICKING.get(player.getUUID());
-        ServerLevel world = player.serverLevel();
+        ServerLevel world = player.level();
         long now = world.getGameTime();
         if (clicking == null || !pos.equals(clicking.pos) || now - clicking.clickTick > RIGHT_CLICK_WINDOW_TICKS) {
             return;
@@ -98,14 +99,14 @@ public final class RightClickHits {
     private static void grow(ServerLevel world, BlockPos pos, SyncedSettings settings) {
         BlockState first = world.getBlockState(pos);
         if (first.getBlock() instanceof MushroomBlock mushroom) {
-            if (world.random.nextDouble() < WeakSpotConfig.server.growth.mushroomGrowChance
-                    && mushroom.isValidBonemealTarget(world, pos, first)) {
-                mushroom.growMushroom(world, pos, first, world.random);
+            if (world.getRandom().nextDouble() < WeakSpotConfig.server.growth.mushroomGrowChance
+                    && mushroom.isValidBonemealTarget(world, pos, first, BonemealSource.INTERACTION)) {
+                mushroom.growMushroom(world, pos, first, world.getRandom());
             }
             return;
         }
         if (!RightClickTargets.isGrowable(world, pos, first, settings)
-                && world.getGameRules().getInt(GameRules.RULE_RANDOMTICKING) <= 0) {
+                && world.getGameRules().get(GameRules.RANDOM_TICK_SPEED) <= 0) {
             // 自動の対象は、ランダム tick を止めたワールドでは早めない（Mod のブロックには、そのとき
             // ランダム tick を受けると例外を投げるものがある）
             return;
@@ -117,7 +118,7 @@ public final class RightClickHits {
             }
             BlockPos target = RightClickTargets.growthTarget(world, pos, state);
             BlockState targetState = target.equals(pos) ? state : world.getBlockState(target);
-            targetState.randomTick(world, target, world.random);
+            targetState.randomTick(world, target, world.getRandom());
         }
     }
 

@@ -75,7 +75,7 @@ public final class ThrowCharge {
         if (amount <= 0) {
             return;
         }
-        if (!player.level().isClientSide) {
+        if (!player.level().isClientSide()) {
             THROWN.put(player, new Thrown(1 + amount, player.level().getGameTime()));
         }
     }
