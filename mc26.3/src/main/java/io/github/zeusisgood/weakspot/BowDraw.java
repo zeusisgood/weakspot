@@ -145,7 +145,7 @@ public final class BowDraw {
         if (data == null || !data.contains(CROSSBOW_OVERCHARGE) || !CrossbowItem.isCharged(stack)) {
             return 0;
         }
-        return data.copyTag().getInt(CROSSBOW_OVERCHARGE);
+        return data.copyTag().getIntOr(CROSSBOW_OVERCHARGE, 0);
     }
 
     @SubscribeEvent
@@ -280,7 +280,7 @@ public final class BowDraw {
         Entity direct = event.getSource().getDirectEntity();
         if ((direct instanceof ThrownTrident || direct instanceof FireworkRocketEntity)
                 && direct.getPersistentData().contains(DAMAGE_MULTIPLIER)) {
-            event.setAmount(event.getAmount() * (float) direct.getPersistentData().getDouble(DAMAGE_MULTIPLIER));
+            event.setAmount(event.getAmount() * (float) direct.getPersistentData().getDoubleOr(DAMAGE_MULTIPLIER, 0.0));
         }
     }
 

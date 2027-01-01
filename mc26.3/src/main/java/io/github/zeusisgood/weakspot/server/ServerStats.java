@@ -81,7 +81,7 @@ public final class ServerStats {
     }
 
     public static MiningStats total(Player player) {
-        return StatsNbt.read(data(player).getCompound(TAG_TOTAL));
+        return StatsNbt.read(data(player).getCompoundOrEmpty(TAG_TOTAL));
     }
 
     public static void record(Player player, Consumer<MiningStats> change) {

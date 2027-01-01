@@ -42,11 +42,11 @@ public final class GuideBookGiver {
             return;
         }
         CompoundTag data = ServerStats.data(player);
-        if (!data.getBoolean(TAG_GIVEN)) {
+        if (!data.getBooleanOr(TAG_GIVEN, false)) {
             data.putBoolean(TAG_GIVEN, true);
             give(player, GuideBook.create());
         }
-        if (!data.getBoolean(TAG_TARGETS_GIVEN)) {
+        if (!data.getBooleanOr(TAG_TARGETS_GIVEN, false)) {
             data.putBoolean(TAG_TARGETS_GIVEN, true);
             give(player, new ItemStack(ItemTarget.get(), STARTER_TARGETS));
             unlockTargetRecipe(player);
@@ -61,7 +61,7 @@ public final class GuideBookGiver {
     /** パッチも含めて版が変わるたびに 1 回（いくつ版を飛ばしても 1 回分）。0 なら配らず、版も記録しない。 */
     private static void giveUpdateGift(ServerPlayer player, CompoundTag data) {
         int count = WeakSpotConfig.server.general.updateGiftTargets;
-        String last = data.contains(TAG_GIFT_VERSION) ? data.getString(TAG_GIFT_VERSION) : FIRST_GIFT_FROM;
+        String last = data.getStringOr(TAG_GIFT_VERSION, FIRST_GIFT_FROM);
         if (count <= 0 || WeakSpotMod.VERSION.equals(last)) {
             return;
         }

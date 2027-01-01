@@ -27,12 +27,12 @@ final class StatsNbt {
         return new MiningStats.Store() {
             @Override
             public long getLong(String key) {
-                return tag.getLong(key);
+                return tag.getLongOr(key, 0L);
             }
 
             @Override
             public double getDouble(String key) {
-                return tag.getDouble(key);
+                return tag.getDoubleOr(key, 0.0);
             }
 
             @Override

@@ -9,27 +9,28 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 /**
- * ワールドに保存し（data/weakspot_leaderboard.dat）、オフラインの人も名前と数で並べられるようにする。プレイヤーの累計（ServerStats）から、
+ * ワールドに保存し（data/weakspot/leaderboard.dat）、オフラインの人も名前と数で並べられるようにする。プレイヤーの累計（ServerStats）から、
  * ログイン・ログアウト・的当ての終わり・順位を見る直前に写す。
  */
 @EventBusSubscriber(modid = WeakSpotMod.MODID)
 public final class Leaderboard extends SavedData {
 
-    private static final String NAME = "weakspot_leaderboard";
-    private static final SavedData.Factory<Leaderboard> FACTORY =
-            new SavedData.Factory<>(Leaderboard::new, Leaderboard::load, null);
+    private static final SavedDataType<Leaderboard> TYPE = new SavedDataType<>(
+            Identifier.fromNamespaceAndPath(WeakSpotMod.MODID, "leaderboard"), Leaderboard::new,
+            CompoundTag.CODEC.xmap(Leaderboard::load, board -> board.save(new CompoundTag())));
 
     public enum Category {
         MINING, COMBO, TARGET, TOTAL;
@@ -69,11 +70,11 @@ public final class Leaderboard extends SavedData {
 
     /** オーバーワールドの保存データから読む（なければ作る）。 */
     static Leaderboard get(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(FACTORY, NAME);
+        return server.overworld().getDataStorage().computeIfAbsent(TYPE);
     }
 
     static void update(ServerPlayer player) {
-        Leaderboard board = get(player.server);
+        Leaderboard board = get(player.level().getServer());
         Entry entry = board.entries.computeIfAbsent(player.getUUID(), Entry::new);
         MiningStats total = ServerStats.total(player);
         entry.name = player.getName().getString();
@@ -122,27 +123,30 @@ public final class Leaderboard extends SavedData {
         }
     }
 
-    private static Leaderboard load(CompoundTag nbt, HolderLookup.Provider registries) {
+    private static Leaderboard load(CompoundTag nbt) {
         Leaderboard board = new Leaderboard();
-        ListTag list = nbt.getList("players", Tag.TAG_COMPOUND);
+        ListTag list = nbt.getListOrEmpty("players");
         for (int i = 0; i < list.size(); i++) {
-            CompoundTag tag = list.getCompound(i);
-            Entry entry = new Entry(tag.getUUID("id"));
-            entry.name = tag.getString("name");
+            CompoundTag tag = list.getCompoundOrEmpty(i);
+            UUID id = tag.read("id", UUIDUtil.CODEC).orElse(null);
+            if (id == null) {
+                continue;
+            }
+            Entry entry = new Entry(id);
+            entry.name = tag.getStringOr("name", "");
             for (Category c : Category.values()) {
-                entry.values[c.ordinal()] = tag.getLong(c.key());
+                entry.values[c.ordinal()] = tag.getLongOr(c.key(), 0L);
             }
             board.entries.put(entry.id, entry);
         }
         return board;
     }
 
-    @Override
-    public CompoundTag save(CompoundTag nbt, HolderLookup.Provider registries) {
+    private CompoundTag save(CompoundTag nbt) {
         ListTag list = new ListTag();
         for (Entry entry : entries.values()) {
             CompoundTag tag = new CompoundTag();
-            tag.putUUID("id", entry.id);
+            tag.store("id", UUIDUtil.CODEC, entry.id);
             tag.putString("name", entry.name);
             for (Category c : Category.values()) {
                 tag.putLong(c.key(), entry.value(c));
