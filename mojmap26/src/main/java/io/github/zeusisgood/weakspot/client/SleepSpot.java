@@ -6,11 +6,13 @@ import io.github.zeusisgood.weakspot.common.HitKind;
 import io.github.zeusisgood.weakspot.common.SleepSpotArea;
 import io.github.zeusisgood.weakspot.common.SleepTime;
 import io.github.zeusisgood.weakspot.config.SyncedSettings;
+import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.InBedChatScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.core.Holder;
+import net.minecraft.world.clock.WorldClock;
 
 /** 寝ている画面（InBedChatScreen）にはマウスのカーソルが出ているので、その上にマーカーを出す。当てると、サーバーが時刻を進める（SleepHits）。 */
 final class SleepSpot extends ScreenSpotKind {
@@ -37,7 +39,13 @@ final class SleepSpot extends ScreenSpotKind {
         SyncedSettings settings = ClientSettings.get();
         ClientLevel world = mc.level;
         return settings.enabled(HitKind.SLEEP) && world != null
-                && world.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT) && SleepTime.isNight(world.getDayTime());
+                && daylightCycle(world) && SleepTime.isNight(world.getDefaultClockTime());
+    }
+
+    /** 時計が止まっている（advance_time が false・/time の一時停止）と、サーバーは速さ 0 を送ってくる。 */
+    private static boolean daylightCycle(ClientLevel world) {
+        Optional<Holder<WorldClock>> clock = world.dimensionType().defaultClock();
+        return clock.isPresent() && world.clockManager().getInstance(clock.get()).rate() > 0;
     }
 
     /** 画面の中央の範囲（画面全体だと、次のマーカーが遠すぎるため）。 */
