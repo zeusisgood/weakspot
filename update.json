@@ -1,14 +1,17 @@
 {
   "homepage": "https://www.curseforge.com/minecraft/mc-mods/weakspot",
   "promos": {
-    "1.12.2-latest": "1.14.0",
-    "1.12.2-recommended": "1.14.0",
-    "1.20.1-latest": "1.14.0",
-    "1.20.1-recommended": "1.14.0",
-    "1.21.1-latest": "1.14.0",
-    "1.21.1-recommended": "1.14.0"
+    "1.12.2-latest": "1.15.0",
+    "1.12.2-recommended": "1.15.0",
+    "1.20.1-latest": "1.15.0",
+    "1.20.1-recommended": "1.15.0",
+    "1.21.1-latest": "1.15.0",
+    "1.21.1-recommended": "1.15.0",
+    "26.3-latest": "1.15.0",
+    "26.3-recommended": "1.15.0"
   },
   "1.12.2": {
+    "1.15.0": "Now available for Minecraft 26.3 (NeoForge)",
     "1.14.0": "Fixed charges not working in single player; other fixes",
     "1.13.8": "Server-side fixes and internal cleanup",
     "1.13.7": "Numbers always use a dot as the decimal point; small fixes",
@@ -45,6 +48,7 @@
     "1.9.2": "Chat notice when a new version is out"
   },
   "1.20.1": {
+    "1.15.0": "Now available for Minecraft 26.3 (NeoForge)",
     "1.14.0": "Fixed charges not working in single player; other fixes",
     "1.13.8": "Server-side fixes and internal cleanup",
     "1.13.7": "Numbers always use a dot as the decimal point; small fixes",
@@ -57,6 +61,7 @@
     "1.13.0": "Now available for Minecraft 1.20.1 (Forge)"
   },
   "1.21.1": {
+    "1.15.0": "Now available for Minecraft 26.3 (NeoForge)",
     "1.14.0": "Fixed charges not working in single player; other fixes",
     "1.13.8": "Server-side fixes and internal cleanup",
     "1.13.7": "Numbers always use a dot as the decimal point; small fixes",
@@ -71,5 +76,8 @@
     "1.12.2": "Release files now include the loader name (no gameplay changes)",
     "1.12.1": "Weak spots are easier to hit on complex blocks and piped machines",
     "1.12.0": "Now available for Minecraft 1.21.1 (NeoForge)"
+  },
+  "26.3": {
+    "1.15.0": "Now available for Minecraft 26.3 (NeoForge)"
   }
 }

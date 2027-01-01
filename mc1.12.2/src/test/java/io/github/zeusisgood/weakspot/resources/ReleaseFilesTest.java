@@ -4,6 +4,9 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.Test;
@@ -24,7 +27,7 @@ public class ReleaseFilesTest {
     }
 
     /** 1.12.2 のほかの版（gradle.properties の mod_version と Network.PROTOCOL を持つ）。 */
-    private static final String[] OTHER_MINECRAFT_VERSIONS = {"1.20.1", "1.21.1"};
+    private static final String[] OTHER_MINECRAFT_VERSIONS = {"1.20.1", "1.21.1", "26.3"};
 
     /** いつも全部の jar を同じ番号で出す。 */
     @Test
@@ -48,7 +51,7 @@ public class ReleaseFilesTest {
                 find(MOD_SOURCE, "String ACCEPTED_VERSIONS = \"([^\"]+)\""));
     }
 
-    /** 1.20.1・1.21.1 は、同じマイナーの印（Network.PROTOCOL）同士だけが接続できる。 */
+    /** 1.12.2 のほかの版は、同じマイナーの印（Network.PROTOCOL）同士だけが接続できる。 */
     @Test
     public void networkProtocolIsTheCurrentMinor() {
         String[] parts = VERSION.split("\\.");
@@ -97,7 +100,9 @@ public class ReleaseFilesTest {
     @Test
     public void updateJsonPointsToTheCurrentVersion() {
         String json = ResourceFiles.read("update.json");
-        for (String mc : new String[] {"1.12.2", "1.20.1", "1.21.1"}) {
+        List<String> versions = new ArrayList<>(Arrays.asList(OTHER_MINECRAFT_VERSIONS));
+        versions.add(0, "1.12.2");
+        for (String mc : versions) {
             String quoted = Pattern.quote(mc);
             assertEquals("update.json " + mc + "-latest", VERSION,
                     find(json, "\"" + quoted + "-latest\"\\s*:\\s*\"([^\"]+)\""));

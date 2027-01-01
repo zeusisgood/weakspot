@@ -21,10 +21,11 @@ Supported versions (Minecraft Java Edition):
 | **1.12.2** | Forge | 14.23.5.2860 | Much older Forge builds may not run every feature |
 | **1.20.1** | Forge (47.1.32 or later) | 47.1.32 | |
 | **1.21.1** | NeoForge | 21.1.264 | |
+| **26.3** | NeoForge (26.3.0.119 or later) | 26.3.0.119 | Needs Java 25 |
 
-Pick the file for your Minecraft version on the download page.
+Pick the file for your Minecraft version on the download page. If you open a 1.21.1 world in 26.3, your stats may not carry over (they may reset to 0).
 
-For multiplayer, install it on the server **and** on every player's client, all on the same mod version (for example 1.14.x) and the same Minecraft version. In single player, only your client needs it.
+For multiplayer, install it on the server **and** on every player's client, all on the same mod version (for example 1.15.x) and the same Minecraft version. In single player, only your client needs it.
 
 ## Controls
 
@@ -42,27 +43,23 @@ There are 19 kinds: mining, growth, harvest, machine, animal, fishing, bow, mele
 
 ## Recent updates
 
+### 1.15.0
+
+- Now available for Minecraft 26.3 (NeoForge)
+
 ### 1.14.0
 
 - Fixed charges not working in single player; other fixes
 
-### 1.13.8
-
-- Server-side fixes and internal cleanup
-
-### 1.13.7
-
-- Numbers always use a dot as the decimal point; small fixes
-
 ## More
 
-- Settings: the Mods menu, or `config/weakspot.cfg` (1.12.2) / `config/weakspot-server.toml` and `config/weakspot-client.toml` (1.20.1, 1.21.1). Every setting has an English description.
+- Settings: the Mods menu, or `config/weakspot.cfg` (1.12.2) / `config/weakspot-server.toml` and `config/weakspot-client.toml` (1.20.1, 1.21.1, 26.3). Every setting has an English description.
 - Bugs: type `/weakspot bug` in chat to get a link to a prefilled [issue](https://github.com/zeusisgood/weakspot/issues) with your environment.
 - Other documents (detailed guide, settings list) are in Japanese: [doc/](doc/).
 
 ## For developers
 
-- Each Minecraft version is a separate Gradle build: `mc1.12.2/` (JDK 8, ForgeGradle 3 + Gradle 4.9, Forge 14.23.5.2860), `mc1.20.1/` (JDK 17, ForgeGradle 6 + Gradle 8, Forge 47.1.32) and `mc1.21.1/` (JDK 21, ModDevGradle 2 + Gradle 8, NeoForge 21.1.264).
+- Each Minecraft version is a separate Gradle build: `mc1.12.2/` (JDK 8, ForgeGradle 3 + Gradle 4.9, Forge 14.23.5.2860), `mc1.20.1/` (JDK 17, ForgeGradle 6 + Gradle 8, Forge 47.1.32) `mc1.21.1/` (JDK 21, ModDevGradle 2 + Gradle 8, NeoForge 21.1.264) and `mc26.3/` (JDK 25, ModDevGradle 2 + Gradle 9, NeoForge 26.3.0.119).
 - `cd mc1.12.2 && ./gradlew build` builds and tests (jar in `mc1.12.2/build/libs/`; the same for the other directories). `./gradlew runServer` starts a dev server.
 - Both the server and the client need the mod. `common/` holds pure logic with no Minecraft classes (unit-tested, shared by every Minecraft version's build); `lang/` holds the translations; `mc<version>/` holds each Minecraft version's build with its `client/` and `server/` sides.
 - Design notes and the release checklist are in Japanese: [doc/development.md](doc/development.md), [doc/architecture.md](doc/architecture.md), [doc/roadmap.md](doc/roadmap.md).

@@ -499,7 +499,7 @@
   "weakspot.kind.fall": "Fall",
   "weakspot.client.hud.meleechargebarenabled": "Charge gauge",
   "weakspot.client.hud.meleechargebarenabled.tooltip": "Show the melee charge gauge (silver) below the crosshair.\nFile: client.hud.meleeChargeBarEnabled",
-  "weakspot.news.1.14.0": "Fixed charges not working in single player; other fixes",
+  "weakspot.news.1.15.0": "Now available for Minecraft 26.3 (NeoForge)",
   "weakspot.breed.line": "Breeding: %s",
   "weakspot.breed.separator": " / ",
   "weakspot.breed.item": "- %s",

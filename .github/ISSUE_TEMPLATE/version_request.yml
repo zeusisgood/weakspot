@@ -6,10 +6,10 @@ body:
   - type: markdown
     attributes:
       value: |
-        今は Minecraft 1.12.2 + Forge・1.20.1 + Forge・1.21.1 + NeoForge に対応しています。ほかの版・ローダーへの移植の予定は未定ですが、要望の多さを参考にします。
+        今は Minecraft 1.12.2 + Forge・1.20.1 + Forge・1.21.1 + NeoForge・26.3 + NeoForge に対応しています。ほかの版・ローダーへの移植の予定は未定ですが、要望の多さを参考にします。
         同じ版・ローダーの要望が既にあれば、新しく作らずに 👍 を付けてください。
 
-        Minecraft 1.12.2 + Forge, 1.20.1 + Forge and 1.21.1 + NeoForge are supported right now. There is no plan for other ports yet, but requests help decide.
+        Minecraft 1.12.2 + Forge, 1.20.1 + Forge, 1.21.1 + NeoForge and 26.3 + NeoForge are supported right now. There is no plan for other ports yet, but requests help decide.
         If someone already asked for the same version and loader, please add a 👍 there instead.
   - type: dropdown
     id: minecraft
@@ -21,6 +21,7 @@ body:
         - "1.19.2"
         - "1.20.1"
         - "1.21.x"
+        - "26.x"
         - その他（備考に） / Other (write in Notes)
     validations:
       required: true

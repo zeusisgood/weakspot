@@ -499,7 +499,7 @@
   "weakspot.kind.fall": "落下",
   "weakspot.client.hud.meleechargebarenabled": "溜めのゲージ",
   "weakspot.client.hud.meleechargebarenabled.tooltip": "近接の溜めのゲージ（銀）を、照準の下に表示するか\nファイル: client.hud.meleeChargeBarEnabled",
-  "weakspot.news.1.14.0": "シングルプレイで溜めが効かない不具合などを直しました",
+  "weakspot.news.1.15.0": "Minecraft 26.3（NeoForge）に対応しました",
   "weakspot.breed.line": "繁殖: %s",
   "weakspot.breed.separator": "・",
   "weakspot.breed.item": "・%s",
