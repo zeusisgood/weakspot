@@ -29,7 +29,7 @@
 - 対象の判定は `RightClickTargets.classify`（機械 → 成長 → 収穫 → 自動の成長の順）。成長は `IGrowable` の `canGrow` と、追加リスト `growthExtraBlocks`（`common/BlockFilter` / `GrowthFilters`。状態の条件はプロパティの名前と値の名前で見るので、IC2 などのクラスに依存しない）。柱の植物（`COLUMN_BLOCKS`）はバニラの `updateTick` と同じ条件をコードで見る。機械は `ITickable` の TE と、予約された tick で動くレッドストーンの部品（`isScheduledMachine`）。
 - 自動の成長（`isAutoGrowable`）: `getTickRandomly()` のブロックを、しゃがんでいるときだけ（Random Things の Time in a Bottle と同じ考え方。通常の右クリックを横取りしないため）。追加リストのブロックと `IGrowable` は自動の対象にしない（書いた条件を満たさないとき・育ちきったときに、拾い直さないため）。`randomTickSpeed` が 0 以下なら効果をかけない（IC2 の `BlockFoam.randomTick` がそのとき例外を投げる）。
 - 対象を右クリックしたら、`RightClickBlock` をメインハンドで SUCCESS にしてキャンセルし、通常動作（GUI・オフハンドの設置）を止める。クライアントでキャンセルしてもバニラは右クリックのパケットを送るので、サーバーでも発火し、そこで「直前に右クリックした」ことを記録する。押しっぱなしでバニラは 4 tick ごとに右クリックする。
-- 検証と効果は `server/RightClickHits`（成長は `randomTick` を余分に呼ぶ。キノコは `randomTick` では広がるだけなので、確率で `grow`）。育たないときの知らせは `server/GrowthWarnings`・`common/GrowthStuck`。収穫は `server/HarvestHits`・`common/HarvestBonus`（`BreakEvent` で保護を確かめてから）。
+- 検証と効果は `server/RightClickHits`（成長は `randomTick` を余分に呼ぶ。キノコは `randomTick` では広がるだけなので、確率で `grow`）。育たないときの知らせは `server/GrowthWarnings`・`common/GrowthStuck`。収穫は `server/HarvestHits`・`common/HarvestBonus`（壊す前にローダーの壊すときのフック（1.12.2 `ForgeHooks.onBlockBreakEvent`・1.20.1 `ForgeHooks.onBlockBreakEvent`・1.21.1 / 26.3 `CommonHooks.fireBlockBreak`）を通し、アドベンチャーモードと保護 Mod の中止を確かめる）。
 - 機械の加速は `server/MachineAccelerator`（Time in a Bottle と同じく `update()` を余分に呼ぶ。例外はあえて捕まえない: クラッシュレポートで機械を特定し、`excludedBlocks` に足してもらう。ユーザーの判断）。レッドストーンの部品は `server/ScheduledTicks`・`common/ScheduledBoost`（予約の前倒し。`getPendingBlockUpdates` は X と Z だけで絞るので、同じ列のほかの予約は元の時刻のまま入れ直す。ディスペンサーの余分の発射は非公開の `dispense`）。
 - 「手が空いている」は、空か右クリックで何もしないアイテム（`HeldItems.isFree`。クラスが右クリックの 4 つのメソッドを上書きしていないか）。動物では、さらにバニラの動物の側が反応する物（`isBreedingItem`・オオカミの骨・馬の小麦と砂糖）を外す。右クリックで動くアイテムは版ごとに違う（1.13 から斧で皮をはぐ、1.14 から鉄でゴーレムを直す、など）。
 
@@ -63,7 +63,7 @@
 ### 動物
 
 - 判定は両側の `AnimalTargets`。動物のタイマーはクライアントに届いていない（`getGrowingAge` は ±1、卵のタイマー・村人の取引は同期されない）ので、`AnimalStates` が問い合わせ（`QueryMessage` / `StateMessage`）、返事が来るまで弱点を出さない。バニラの動作の抑止は、サーバーは自分で調べて止め、クライアントは返事を覚えているときだけ止める（最初の右クリックは返事の前なので、サーバーが止める）。
-- 効果は `server/AnimalHits`。村人の取引は `server/VillagerTrades`（非公開の `buyingList`・`populateBuyingList`）。繁殖できない理由は `server/VillagerBreedHints`（理由をつないだ 1 つの文をアクションバー向けに送る）・`common/VillagerBreeding`（バニラの `EntityAIVillagerMate` と同じ条件。`getIsWillingToMate(true)` は食べ物を減らすので `false` で読む。バニラの `hasEnoughFoodToBreed` はビートルートも数えるが、その気にするときに減らさないので、その気にならない）。アクションバーは折り返さず長い文がはみ出すので、クライアントの `client/BreedHintHud` がチャット受信イベントで `weakspot.breed.line` / `.ready` のアクションバー向けの文だけを取り消し、理由ごとに分けて体力バーの上に描く（行の位置はローダーの HUD の積み上がり高さ `left_height` / `leftHeight` から。形が読めなければ取り消さず、アクションバーにそのまま出る）。表示は右クリックを押して、受け取ったときと同じ村人を見ている間と、照準を外すかキーを離してから 100 tick（読み終える前に消えないように）。見ている間に最後に受け取ってから 60 tick 来なければ消す。長押しで別の村人に合わせたとき（その村人の返事が来るまで出さない）・画面が開いたとき・使えない人になったときはすぐ消す。何も見ていないときに届いた返事は、直前の村人への遅れた返事として扱う。既知の制限: 文に村人の id が入っていないので、照準を村人から村人へ素早く移すと、遅れて届いた前の村人の理由が最大約 1 秒出ることがある（直さない。ユーザーの判断）。サーバーは同じ文の重複を止めない（送る回数は `RequestLimit.VILLAGER` が抑える）。しゃがみ＋素手の村人への右クリックは、タイマーがなくても取引画面を開かせない（`AnimalTargets.cancelIfWeakSpotApplies`）。
+- 効果は `server/AnimalHits`（子供が大人になるヒットでは年齢を 0 にし、餌で進めた分の待ちを残さずすぐ繁殖できるようにする。1.12.2 はバニラの `ageUp` のあとに `setGrowingAge(0)`）。村人の取引は `server/VillagerTrades`（非公開の `buyingList`・`populateBuyingList`）。繁殖できない理由は `server/VillagerBreedHints`（理由をつないだ 1 つの文をアクションバー向けに送る）・`common/VillagerBreeding`（バニラの `EntityAIVillagerMate` と同じ条件。`getIsWillingToMate(true)` は食べ物を減らすので `false` で読む。バニラの `hasEnoughFoodToBreed` はビートルートも数えるが、その気にするときに減らさないので、その気にならない）。アクションバーは折り返さず長い文がはみ出すので、クライアントの `client/BreedHintHud` がチャット受信イベントで `weakspot.breed.line` / `.ready` のアクションバー向けの文だけを取り消し、理由ごとに分けて体力バーの上に描く（行の位置はローダーの HUD の積み上がり高さ `left_height` / `leftHeight` から。形が読めなければ取り消さず、アクションバーにそのまま出る）。表示は右クリックを押して、受け取ったときと同じ村人を見ている間と、照準を外すかキーを離してから 100 tick（読み終える前に消えないように）。見ている間に最後に受け取ってから 60 tick 来なければ消す。長押しで別の村人に合わせたとき（その村人の返事が来るまで出さない）・画面が開いたとき・使えない人になったときはすぐ消す。何も見ていないときに届いた返事は、直前の村人への遅れた返事として扱う。既知の制限: 文に村人の id が入っていないので、照準を村人から村人へ素早く移すと、遅れて届いた前の村人の理由が最大約 1 秒出ることがある（直さない。ユーザーの判断）。サーバーは同じ文の重複を止めない（送る回数は `RequestLimit.VILLAGER` が抑える）。しゃがみ＋素手の村人への右クリックは、タイマーがなくても取引画面を開かせない（`AnimalTargets.cancelIfWeakSpotApplies`）。
 - 自分の動物の弱点は、体に隠れた部分も深度テストを切って薄く重ねる（ニワトリなど、模型が当たり判定の箱より外に出るため）。
 
 ### 表示と音（クライアント）
@@ -85,7 +85,7 @@
 - 配る物: `GuideBookGiver`（ガイドの本・的・ようこその案内。永続データの `guideGiven`・`targetsGiven`・`targetGiftVersion`（ない人は 1.11.0 とみなす））。
 - ほかのプレイヤーへの知らせ: 節目・コンボの段階・的当ての 1 位（`MiningRewards.broadcast*`・`TargetRounds`）。
 - サーバーからの文: 翻訳キーで送り、クライアントが自分の言語で文にする（新しいキーはマイナーで足すので、相手のクライアントは必ずキーを持っている）。翻訳の値は `%s`／`%1$s` の形だけ（クライアントの翻訳がこの形しか扱えない。`LangFilesTest` が確かめる）。
-- コマンド: `WeakSpotCommand`（`stats` / `reset` は権限 2、`top` はだれでも、`reload` は `WeakSpotConfig.reloadFromFile`）。`reset`・`reload` の結果は、バニラの管理コマンドと同じくほかのオペレーターにも知らせる。1.12.2 は `checkPermission` をいつも通し（既定の判定は、必要なレベルが 0 でも非 OP を弾く）、OP かは `execute` で確かめる。
+- コマンド: `WeakSpotCommand`（`stats` / `reset` は権限 2、`top` はだれでも、`reload` は `WeakSpotConfig.reloadFromFile`）。引数なしの説明（1.12.2 は `/help` も）は、OP でなければ `top` と `bug` だけ（`weakspot.command.usage.everyone`）。`reset`・`reload` の結果は、バニラの管理コマンドと同じくほかのオペレーターにも知らせる。1.12.2 は `checkPermission` をいつも通し（既定の判定は、必要なレベルが 0 でも非 OP を弾く）、OP かは `execute` で確かめる。
 
 ### 共通の部品
 
