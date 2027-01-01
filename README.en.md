@@ -51,6 +51,10 @@ There are 19 kinds: mining, growth, harvest, machine, animal, fishing, bow, mele
 
 - Fixed charges not working in single player; other fixes
 
+### 1.13.8
+
+- Server-side fixes and internal cleanup
+
 ## More
 
 - Settings: the Mods menu, or `config/weakspot.cfg` (1.12.2) / `config/weakspot-server.toml` and `config/weakspot-client.toml` (1.20.1, 1.21.1, 26.3). Every setting has an English description.
@@ -59,7 +63,7 @@ There are 19 kinds: mining, growth, harvest, machine, animal, fishing, bow, mele
 
 ## For developers
 
-- Each Minecraft version is a separate Gradle build: `mc1.12.2/` (JDK 8, ForgeGradle 3 + Gradle 4.9, Forge 14.23.5.2860), `mc1.20.1/` (JDK 17, ForgeGradle 6 + Gradle 8, Forge 47.1.32) `mc1.21.1/` (JDK 21, ModDevGradle 2 + Gradle 8, NeoForge 21.1.264) and `mc26.3/` (JDK 25, ModDevGradle 2 + Gradle 9, NeoForge 26.3.0.119).
+- Each Minecraft version is a separate Gradle build: `mc1.12.2/` (JDK 8, ForgeGradle 3 + Gradle 4.9, Forge 14.23.5.2860), `mc1.20.1/` (JDK 17, ForgeGradle 6 + Gradle 8, Forge 47.1.32), `mc1.21.1/` (JDK 21, ModDevGradle 2 + Gradle 8, NeoForge 21.1.264) and `mc26.3/` (JDK 25, ModDevGradle 2 + Gradle 9, NeoForge 26.3.0.119).
 - `cd mc1.12.2 && ./gradlew build` builds and tests (jar in `mc1.12.2/build/libs/`; the same for the other directories). `./gradlew runServer` starts a dev server.
 - Both the server and the client need the mod. `common/` holds pure logic with no Minecraft classes (unit-tested, shared by every Minecraft version's build); `lang/` holds the translations; `mc<version>/` holds each Minecraft version's build with its `client/` and `server/` sides.
 - Design notes and the release checklist are in Japanese: [doc/development.md](doc/development.md), [doc/architecture.md](doc/architecture.md), [doc/roadmap.md](doc/roadmap.md).
