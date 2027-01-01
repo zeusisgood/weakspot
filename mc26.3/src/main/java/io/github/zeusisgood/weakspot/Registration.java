@@ -18,7 +18,7 @@ public final class Registration {
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, WeakSpotMod.MODID);
 
-    public static final DeferredItem<ItemTarget> TARGET = ITEMS.register("target", ItemTarget::new);
+    public static final DeferredItem<ItemTarget> TARGET = ITEMS.registerItem("target", ItemTarget::new);
 
     /**
      * 統計・節目・的当ての記録など。死んでも残す（1.12.2 の PlayerPersisted と同じ）。
