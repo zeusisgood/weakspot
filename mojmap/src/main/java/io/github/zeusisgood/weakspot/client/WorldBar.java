@@ -1,6 +1,5 @@
 package io.github.zeusisgood.weakspot.client;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 
 /**
@@ -25,13 +24,13 @@ final class WorldBar {
         double rightX = dz / length;
         double rightZ = -dx / length;
 
-        RenderSystem.disableDepthTest();
+        Draw.depthTest(false);
         quad(x, y, z, rightX, rightZ, -width / 2, width / 2, thickness, back, cx, cy, cz);
         double f = Math.max(0, Math.min(1, fraction));
         if (f > 0) {
             quad(x, y, z, rightX, rightZ, -width / 2, -width / 2 + width * f, thickness, fill, cx, cy, cz);
         }
-        RenderSystem.enableDepthTest();
+        Draw.depthTest(true);
     }
 
     private static void quad(double x, double y, double z, double rightX, double rightZ, double from, double to,

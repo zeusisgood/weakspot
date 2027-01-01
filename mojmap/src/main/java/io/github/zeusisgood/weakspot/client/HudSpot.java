@@ -9,7 +9,6 @@ import io.github.zeusisgood.weakspot.common.MarkerMotion;
 import io.github.zeusisgood.weakspot.common.MarkerShape;
 import io.github.zeusisgood.weakspot.config.WeakSpotConfig;
 import java.util.Random;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -123,7 +122,7 @@ final class HudSpot {
     void relocate(Player player) {
         next(player, yaw, pitch);
         if (WeakSpotConfig.client.markers.weakSpotTrailEnabled) {
-            motion.moveTo(yaw, pitch, Util.getMillis());
+            motion.moveTo(yaw, pitch, Draw.nowMillis());
         } else {
             motion.jumpTo(yaw, pitch);
         }
@@ -204,7 +203,7 @@ final class HudSpot {
             return;
         }
         double scale = mc.getWindow().getGuiScale();
-        long nowMs = Util.getMillis();
+        long nowMs = Draw.nowMillis();
         double radius = radius();
         boolean trail = WeakSpotConfig.client.markers.weakSpotTrailEnabled;
         int rgb = MarkerLook.color(kind, defaultRgb);

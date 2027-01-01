@@ -26,6 +26,14 @@ mc_info() {
       CF_JAVA="Java 21"
       CF_TYPE=minecraft-1-21
       ;;
+    26.3)
+      # CF_TYPE と CF_JAVA は CurseForge の API（game/version-types・game/versions）で未確認。
+      # 違っていれば publish-curseforge.sh が ID を見つけられずにこの版だけ止まる（別の版に上げることはない）
+      LOADER=neoforge
+      CF_LOADER=NeoForge
+      CF_JAVA="Java 25"
+      CF_TYPE=minecraft-26-3
+      ;;
     *)
       echo "::error::Unknown Minecraft version: $1 (add it to .github/scripts/mc-versions.sh)"
       return 1

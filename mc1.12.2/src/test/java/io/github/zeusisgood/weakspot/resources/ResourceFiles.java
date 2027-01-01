@@ -37,7 +37,7 @@ final class ResourceFiles {
     static List<Path> mainSources() {
         List<Path> sources = new ArrayList<>();
         for (String root : new String[] {MC + "src/main/java", "common/src/main/java", "mc1.20.1/src/main/java",
-                "mc1.21.1/src/main/java", "mojmap/src/main/java"}) {
+                "mc1.21.1/src/main/java", "mojmap/src/main/java", "mc26.3/src/main/java", "mojmap26/src/main/java"}) {
             try (Stream<Path> walk = Files.walk(Paths.get(root))) {
                 walk.filter(p -> p.toString().endsWith(".java")).forEach(sources::add);
             } catch (IOException e) {

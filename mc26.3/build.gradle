@@ -1,0 +1,90 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.152'
+}
+
+version = mod_version
+group = 'io.github.zeusisgood'
+base.archivesName = "weakspot-${minecraft_version}-neoforge"
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+// mojmap26/ は mojmap/ のうち 26.3 で中身が変わるファイルだけ。同じパスは mojmap26/ が勝つように、先に並べて EXCLUDE
+// （Gradle の exclude ではパスが同じファイルを分けられない）。main と test の出力は兄弟にする（Sync は自分のソースにないファイルを消す）
+def syncMojmap26 = tasks.register('syncMojmap26', Sync) {
+    from '../mojmap26/src/main/java'
+    from '../mojmap/src/main/java'
+    into layout.buildDirectory.dir('generated/mojmap26/main')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+def syncMojmap26Test = tasks.register('syncMojmap26Test', Sync) {
+    from '../mojmap26/src/test/java'
+    from '../mojmap/src/test/java'
+    into layout.buildDirectory.dir('generated/mojmap26/test')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+// 版に依存しない計算（common）はソースで読む。タスクを渡すと、Gradle が全部の読み手に依存をつなぐ
+sourceSets {
+    main.java.srcDir '../common/src/main/java'
+    test.java.srcDir '../common/src/test/java'
+    main.java.srcDir syncMojmap26
+    test.java.srcDir syncMojmap26Test
+}
+
+neoForge {
+    version = neo_version
+    // AT の名前の間違いをビルドで落とす
+    validateAccessTransformers = true
+
+    // 登録のテスト（HitHandlersTest など）が、Minecraft のクラスを参照する表を読み込めるように
+    addModdingDependenciesTo sourceSets.test
+
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+    }
+
+    mods {
+        weakspot {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+}
+
+// 翻訳の正本は ../lang/*.json。26.3 はそのまま読む
+processResources {
+    inputs.property 'version', version
+    from('../lang') {
+        include '*.json'
+        into 'assets/weakspot/lang'
+    }
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand 'version': version, 'minecraft_version': minecraft_version, 'neo_version': neo_version
+    }
+}
+
+jar {
+    // MIT の条件（配布物に著作権表示を付ける）のため、jar にも LICENSE を入れる
+    from('../LICENSE') {
+        rename { 'LICENSE_weakspot' }
+    }
+}
+
+test {
+    // テストは、リポジトリ直下のファイル（翻訳・README・update.json など）を読む
+    workingDir = file('..')
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

@@ -1,6 +1,6 @@
 # Weak Spot Mining
 
-Brings Fortnite-style **weak spot harvesting** to Minecraft 1.12.2 (Forge), 1.20.1 (Forge) and 1.21.1 (NeoForge).
+Brings Fortnite-style **weak spot harvesting** to Minecraft 1.12.2 (Forge), 1.20.1 (Forge), 1.21.1 (NeoForge) and 26.3 (NeoForge).
 
 While you mine, farm, ride, draw a bow and more, a glowing circle — a **weak spot** — appears. Aim at it to speed things up. Hit spots in a row to build a **combo**: the hit sound climbs the scale and the boost grows.
 
@@ -59,15 +59,16 @@ Supported versions (Minecraft Java Edition):
 | **1.12.2** | Forge | 14.23.5.2860 | Much older Forge builds may not run every feature |
 | **1.20.1** | Forge (47.1.32 or later) | 47.1.32 | |
 | **1.21.1** | NeoForge | 21.1.264 | |
+| **26.3** | NeoForge (26.3.0.119 or later) | 26.3.0.119 | Needs Java 25 |
 
-Download the file for your Minecraft version; all of them have the same features.
+Download the file for your Minecraft version; all of them have the same features. If you open a 1.21.1 world in 26.3, your stats may not carry over (they may reset to 0).
 
 - **Single player**: install it on your client.
-- **Multiplayer**: install it on the server **and** on every player's client, all on the same minor version (for example 1.13.x) and the same Minecraft version.
+- **Multiplayer**: install it on the server **and** on every player's client, all on the same minor version (for example 1.15.x) and the same Minecraft version.
 
 ## Settings
 
-Open the Mods menu, or edit `config/weakspot.cfg` (1.12.2) / `config/weakspot-server.toml` and `config/weakspot-client.toml` (1.20.1, 1.21.1). Settings are grouped into server and client categories, and every setting has a description in English. Server settings (such as turning off a kind) are sent to connected players automatically.
+Open the Mods menu, or edit `config/weakspot.cfg` (1.12.2) / `config/weakspot-server.toml` and `config/weakspot-client.toml` (1.20.1, 1.21.1, 26.3). Settings are grouped into server and client categories, and every setting has a description in English. Server settings (such as turning off a kind) are sent to connected players automatically.
 
 ## Bug reports
 

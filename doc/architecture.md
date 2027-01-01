@@ -10,10 +10,10 @@
 - 想定する規模: 1 つのサーバーに**数百人**まで（ユーザーの判断。1.13.8）。プレイヤーごと・ヒットごとの処理は、この人数で tick の時間に響かない作りにする。数千人の規模は、プロキシで多数のサーバーに分ける形になり（Forge・NeoForge の 1 つのサーバーで数千人は現実的でない）、この Mod の記憶はサーバーごとなので、この前提に含まれる。
 
 - ディレクトリ: `common/`（リポジトリ直下）は Minecraft に依存しない純粋な計算で、各版のビルドがソースで読む（Gradle 4.9 と移植先の Gradle 8 は 1 つのマルチプロジェクトにできないため）。翻訳の正本は `lang/*.json`（改行はバニラと同じく JSON の `\n`。ただしアイテムの説明（ロア）は改行で分かれない（Mojang のバグ MC-269003）ので、ロアに使うときは 1 行ずつ足す）、1.12.2 のビルドは `mc1.12.2/`（`.lang` は `generateLang` が作る。1 行 1 キーなので値の改行は `\` と `n` の 2 文字にし、Forge の設定画面が説明を読むときに改行へ戻す。`キー.name` もあるキーは書き出さない: 1.12.2 のアイテム名は内部名を翻訳した結果に `.name` を付けて引くので、新しい版用の内部名のキーがあると「弱点の的.name」になる）、1.20.1・1.21.1 のビルドは `mc1.20.1/`・`mc1.21.1/`（json をそのまま使う）。`mojmap/`（リポジトリ直下）は 1.20.1・1.21.1 で同じ中身のコードとテストで、両方のビルドがソースで読む（どちらも Mojang の名前で書くので、同じ物をそのまま使える。下の「mojmap/ の約束」）。以下のパッケージ名は `io.github.zeusisgood.weakspot` からの相対。クラスの名前と分け方はどの版でも同じにしてある（読み比べやすくするため）。版で違う所は、下の「1.20.1 版・1.21.1 版」にまとめる。
-- `common/`: Minecraft に依存しない純粋な計算。クライアントの部品でも Minecraft のクラスを使わないもの（`TimedBoost`・`QueryThrottle`）と、設定の値の型・表（`HitSound`・`ComboPosition`・`SettingGroups`）もここ。テストは各版のビルドで流す（同じテストが 3 回流れるのは、3 つの JDK で通ることの確認になるので、そのままにする）。設定の一覧の正本 `common/settings.txt`（「`ServerConfig.Mining.boostMultiplier`」の形）は、1.12.2 と `mojmap/` の `config/SettingNamesTest`（同じ中身。`mojmap/` の分は 1.20.1・1.21.1 の両方のビルドで流れる）が、自分の版の `ServerConfig`・`ClientConfig` と集合として一致するかを確かめる。翻訳の確かめは 1.12.2 の `LangFilesTest` だけなので、名前が揃っていれば 3 つの版の分を見たことになる（1.20.1・1.21.1 の設定のクラスはローダーに依存しないので、Minecraft なしで流せる）。設定を足す・消すときは、正本も直す。
+- `common/`: Minecraft に依存しない純粋な計算。クライアントの部品でも Minecraft のクラスを使わないもの（`TimedBoost`・`QueryThrottle`）と、設定の値の型・表（`HitSound`・`ComboPosition`・`SettingGroups`）もここ。テストは各版のビルドで流す（同じテストが 4 回流れるのは、4 つの JDK で通ることの確認になるので、そのままにする）。設定の一覧の正本 `common/settings.txt`（「`ServerConfig.Mining.boostMultiplier`」の形）は、1.12.2 と `mojmap/` の `config/SettingNamesTest`（同じ中身。`mojmap/` の分は 1.20.1・1.21.1 の両方のビルドで流れる）が、自分の版の `ServerConfig`・`ClientConfig` と集合として一致するかを確かめる。翻訳の確かめは 1.12.2 の `LangFilesTest` だけなので、名前が揃っていれば全部の版の分を見たことになる（1.20.1・1.21.1・26.3 の設定のクラスはローダーに依存しないので、Minecraft なしで流せる）。設定を足す・消すときは、正本も直す。
 - パッケージの直下（両側）: クライアントとサーバーが同じ条件（同期した設定）で判定するもの（`PlayerRules` だけは側ごとに見る値が違う。下）。対象の判定 `RightClickTargets`（成長・機械・収穫）・`AnimalTargets`・`VehicleTargets`・`MeleeTargets`、手 `HeldItems`、プレイヤー `PlayerRules`、使用時間と溜め `UseTimeCut`（`BowDraw`・`EatDraw`）・`HeldCharge`（`MeleeCharge`・`ThrowCharge`）、落下の見込み `FallDamage`、ガイドの本 `GuideBook`、的 `ItemTarget`、非公開のメンバー `Reflect`。
 - `PlayerRules.canUse`: 弱点が出るのはサバイバルとクリエイティブだけ（アドベンチャーと観戦では出さない。的当ては別の仕組みなので遊べる）。サーバーはゲームモードを、クライアントは `allowEdit`（1.12.2）/ `mayBuild`（1.20.1・1.21.1）を見る。この値は通信されずクライアントが自分のゲームモードから決めるので、両側でこの値を見ると、サーバーの Mod が値を変えたときに「出るのに効かない」食い違いが起きる。
-- `mojmap/` の約束: Minecraft のクラスを使ってよい（`common/` との違い）が、1.20.1（Forge・JDK 17）と 1.21.1（NeoForge・JDK 21）のどちらでもそのままビルドが通るものだけを置く（Java の書き方は 17 まで）。版ごとに違いが要るようになったら、そのファイルを両方の版のディレクトリに戻してそれぞれ直す（`mojmap/` の中で版を分ける仕組みは作らない）。名前で探すリフレクションを置くときは、SRG 名と Mojang の名前の両方を見る（1.20.1 は動いているとき SRG 名）。機能を足す・直すときは、まず `mojmap/` にあるかを見る（あれば 1 回の変更で 2 版に効く）。1.12.2 は名前も API も違うので、いつも自分のディレクトリ。
+- `mojmap/` の約束（26.3 は下の `mojmap26/` を重ねて読む）: Minecraft のクラスを使ってよい（`common/` との違い）が、1.20.1（Forge・JDK 17）と 1.21.1（NeoForge・JDK 21）のどちらでもそのままビルドが通るものだけを置く（Java の書き方は 17 まで）。版ごとに違いが要るようになったら、そのファイルを両方の版のディレクトリに戻してそれぞれ直す（`mojmap/` の中で版を分ける仕組みは作らない）。名前で探すリフレクションを置くときは、SRG 名と Mojang の名前の両方を見る（1.20.1 は動いているとき SRG 名）。機能を足す・直すときは、まず `mojmap/` にあるかを見る（あれば 1 回の変更で 2 版に効く）。1.12.2 は名前も API も違うので、いつも自分のディレクトリ。
 - `client/`: 弱点の状態・ヒット判定・描画・音・クライアント側のブースト。
 - `server/`（論理サーバー）: ヒットの検証と効果・統計・節目・順位。
 - `network/`: パケット（下の「通信」）。
@@ -29,7 +29,7 @@
 - 対象の判定は `RightClickTargets.classify`（機械 → 成長 → 収穫 → 自動の成長の順）。成長は `IGrowable` の `canGrow` と、追加リスト `growthExtraBlocks`（`common/BlockFilter` / `GrowthFilters`。状態の条件はプロパティの名前と値の名前で見るので、IC2 などのクラスに依存しない）。柱の植物（`COLUMN_BLOCKS`）はバニラの `updateTick` と同じ条件をコードで見る。機械は `ITickable` の TE と、予約された tick で動くレッドストーンの部品（`isScheduledMachine`）。
 - 自動の成長（`isAutoGrowable`）: `getTickRandomly()` のブロックを、しゃがんでいるときだけ（Random Things の Time in a Bottle と同じ考え方。通常の右クリックを横取りしないため）。追加リストのブロックと `IGrowable` は自動の対象にしない（書いた条件を満たさないとき・育ちきったときに、拾い直さないため）。`randomTickSpeed` が 0 以下なら効果をかけない（IC2 の `BlockFoam.randomTick` がそのとき例外を投げる）。
 - 対象を右クリックしたら、`RightClickBlock` をメインハンドで SUCCESS にしてキャンセルし、通常動作（GUI・オフハンドの設置）を止める。クライアントでキャンセルしてもバニラは右クリックのパケットを送るので、サーバーでも発火し、そこで「直前に右クリックした」ことを記録する。押しっぱなしでバニラは 4 tick ごとに右クリックする。
-- 検証と効果は `server/RightClickHits`（成長は `randomTick` を余分に呼ぶ。キノコは `randomTick` では広がるだけなので、確率で `grow`）。育たないときの知らせは `server/GrowthWarnings`・`common/GrowthStuck`。収穫は `server/HarvestHits`・`common/HarvestBonus`（`BreakEvent` で保護を確かめてから）。
+- 検証と効果は `server/RightClickHits`（成長は `randomTick` を余分に呼ぶ。キノコは `randomTick` では広がるだけなので、確率で `grow`）。育たないときの知らせは `server/GrowthWarnings`・`common/GrowthStuck`。収穫は `server/HarvestHits`・`common/HarvestBonus`（壊す前にローダーの壊すときのフック（1.12.2 `ForgeHooks.onBlockBreakEvent`・1.20.1 `ForgeHooks.onBlockBreakEvent`・1.21.1 / 26.3 `CommonHooks.fireBlockBreak`）を通し、アドベンチャーモードと保護 Mod の中止を確かめる）。
 - 機械の加速は `server/MachineAccelerator`（Time in a Bottle と同じく `update()` を余分に呼ぶ。例外はあえて捕まえない: クラッシュレポートで機械を特定し、`excludedBlocks` に足してもらう。ユーザーの判断）。レッドストーンの部品は `server/ScheduledTicks`・`common/ScheduledBoost`（予約の前倒し。`getPendingBlockUpdates` は X と Z だけで絞るので、同じ列のほかの予約は元の時刻のまま入れ直す。ディスペンサーの余分の発射は非公開の `dispense`）。
 - 「手が空いている」は、空か右クリックで何もしないアイテム（`HeldItems.isFree`。クラスが右クリックの 4 つのメソッドを上書きしていないか）。動物では、さらにバニラの動物の側が反応する物（`isBreedingItem`・オオカミの骨・馬の小麦と砂糖）を外す。右クリックで動くアイテムは版ごとに違う（1.13 から斧で皮をはぐ、1.14 から鉄でゴーレムを直す、など）。
 
@@ -63,7 +63,7 @@
 ### 動物
 
 - 判定は両側の `AnimalTargets`。動物のタイマーはクライアントに届いていない（`getGrowingAge` は ±1、卵のタイマー・村人の取引は同期されない）ので、`AnimalStates` が問い合わせ（`QueryMessage` / `StateMessage`）、返事が来るまで弱点を出さない。バニラの動作の抑止は、サーバーは自分で調べて止め、クライアントは返事を覚えているときだけ止める（最初の右クリックは返事の前なので、サーバーが止める）。
-- 効果は `server/AnimalHits`。村人の取引は `server/VillagerTrades`（非公開の `buyingList`・`populateBuyingList`）。繁殖できない理由は `server/VillagerBreedHints`（理由をつないだ 1 つの文をアクションバー向けに送る）・`common/VillagerBreeding`（バニラの `EntityAIVillagerMate` と同じ条件。`getIsWillingToMate(true)` は食べ物を減らすので `false` で読む。バニラの `hasEnoughFoodToBreed` はビートルートも数えるが、その気にするときに減らさないので、その気にならない）。アクションバーは折り返さず長い文がはみ出すので、クライアントの `client/BreedHintHud` がチャット受信イベントで `weakspot.breed.line` / `.ready` のアクションバー向けの文だけを取り消し、理由ごとに分けて体力バーの上に描く（行の位置はローダーの HUD の積み上がり高さ `left_height` / `leftHeight` から。形が読めなければ取り消さず、アクションバーにそのまま出る）。表示は右クリックを押して、受け取ったときと同じ村人を見ている間と、照準を外すかキーを離してから 100 tick（読み終える前に消えないように）。見ている間に最後に受け取ってから 60 tick 来なければ消す。長押しで別の村人に合わせたとき（その村人の返事が来るまで出さない）・画面が開いたとき・使えない人になったときはすぐ消す。何も見ていないときに届いた返事は、直前の村人への遅れた返事として扱う。既知の制限: 文に村人の id が入っていないので、照準を村人から村人へ素早く移すと、遅れて届いた前の村人の理由が最大約 1 秒出ることがある（直さない。ユーザーの判断）。サーバーは同じ文の重複を止めない（送る回数は `RequestLimit.VILLAGER` が抑える）。しゃがみ＋素手の村人への右クリックは、タイマーがなくても取引画面を開かせない（`AnimalTargets.cancelIfWeakSpotApplies`）。
+- 効果は `server/AnimalHits`（子供が大人になるヒットでは年齢を 0 にし、餌で進めた分の待ちを残さずすぐ繁殖できるようにする。1.12.2 はバニラの `ageUp` のあとに `setGrowingAge(0)`）。村人の取引は `server/VillagerTrades`（非公開の `buyingList`・`populateBuyingList`）。繁殖できない理由は `server/VillagerBreedHints`（理由をつないだ 1 つの文をアクションバー向けに送る）・`common/VillagerBreeding`（バニラの `EntityAIVillagerMate` と同じ条件。`getIsWillingToMate(true)` は食べ物を減らすので `false` で読む。バニラの `hasEnoughFoodToBreed` はビートルートも数えるが、その気にするときに減らさないので、その気にならない）。アクションバーは折り返さず長い文がはみ出すので、クライアントの `client/BreedHintHud` がチャット受信イベントで `weakspot.breed.line` / `.ready` のアクションバー向けの文だけを取り消し、理由ごとに分けて体力バーの上に描く（行の位置はローダーの HUD の積み上がり高さ `left_height` / `leftHeight` から。形が読めなければ取り消さず、アクションバーにそのまま出る）。表示は右クリックを押して、受け取ったときと同じ村人を見ている間と、照準を外すかキーを離してから 100 tick（読み終える前に消えないように）。見ている間に最後に受け取ってから 60 tick 来なければ消す。長押しで別の村人に合わせたとき（その村人の返事が来るまで出さない）・画面が開いたとき・使えない人になったときはすぐ消す。何も見ていないときに届いた返事は、直前の村人への遅れた返事として扱う。既知の制限: 文に村人の id が入っていないので、照準を村人から村人へ素早く移すと、遅れて届いた前の村人の理由が最大約 1 秒出ることがある（直さない。ユーザーの判断）。サーバーは同じ文の重複を止めない（送る回数は `RequestLimit.VILLAGER` が抑える）。しゃがみ＋素手の村人への右クリックは、タイマーがなくても取引画面を開かせない（`AnimalTargets.cancelIfWeakSpotApplies`）。
 - 自分の動物の弱点は、体に隠れた部分も深度テストを切って薄く重ねる（ニワトリなど、模型が当たり判定の箱より外に出るため）。
 
 ### 表示と音（クライアント）
@@ -85,21 +85,21 @@
 - 配る物: `GuideBookGiver`（ガイドの本・的・ようこその案内。永続データの `guideGiven`・`targetsGiven`・`targetGiftVersion`（ない人は 1.11.0 とみなす））。
 - ほかのプレイヤーへの知らせ: 節目・コンボの段階・的当ての 1 位（`MiningRewards.broadcast*`・`TargetRounds`）。
 - サーバーからの文: 翻訳キーで送り、クライアントが自分の言語で文にする（新しいキーはマイナーで足すので、相手のクライアントは必ずキーを持っている）。翻訳の値は `%s`／`%1$s` の形だけ（クライアントの翻訳がこの形しか扱えない。`LangFilesTest` が確かめる）。
-- コマンド: `WeakSpotCommand`（`stats` / `reset` は権限 2、`top` はだれでも、`reload` は `WeakSpotConfig.reloadFromFile`）。`reset`・`reload` の結果は、バニラの管理コマンドと同じくほかのオペレーターにも知らせる。1.12.2 は `checkPermission` をいつも通し（既定の判定は、必要なレベルが 0 でも非 OP を弾く）、OP かは `execute` で確かめる。
+- コマンド: `WeakSpotCommand`（`stats` / `reset` は権限 2、`top` はだれでも、`reload` は `WeakSpotConfig.reloadFromFile`）。引数なしの説明（1.12.2 は `/help` も）は、OP でなければ `top` と `bug` だけ（`weakspot.command.usage.everyone`）。`reset`・`reload` の結果は、バニラの管理コマンドと同じくほかのオペレーターにも知らせる。1.12.2 は `checkPermission` をいつも通し（既定の判定は、必要なレベルが 0 でも非 OP を弾く）、OP かは `execute` で確かめる。
 
 ### 共通の部品
 
 `mc1.12.2/src/test/.../compat/WireCompatTest` が、統計・設定の送る中身と保存のキーがパッチの間に 1 バイトも変わらないことを確かめる（通信・保存の形を変えるマイナーでは、期待値を作り直す）。
 
 - ヒットの受け付け: `server/HitHandlers`（種類 → 処理の表。`HitHandlersTest` が全種類の登録を確かめる）→ `server/HitGate`（`allowed` / `ready` / `mark` / `take` / `accept`、クライアントからの要求の頻度は `request`。間隔は `common/HitBudget`。受け付けたあとの統計・節目・コンボ・ほかの人への音は `accept` にまとめる）。
-- クライアントから来た座標・生き物: `server/Reach`（`block` は読み込み済みか → 届く距離の属性 + 16、`entity` は属性 + 16。版ごとに API が違うので 3 つの版それぞれにある）。座標を読む入口（採掘の掘り始め・採掘のヒット・右クリック・機械の問い合わせ）と動物のヒット・問い合わせは、どれもこれを通してから読む。理由は「クライアントを信じる範囲」。
+- クライアントから来た座標・生き物: `server/Reach`（`block` は読み込み済みか → 届く距離の属性 + 16、`entity` は属性 + 16。版ごとに API が違うので各版にある）。座標を読む入口（採掘の掘り始め・採掘のヒット・右クリック・機械の問い合わせ）と動物のヒット・問い合わせは、どれもこれを通してから読む。理由は「クライアントを信じる範囲」。
 - 生き物をキーにした表: Guava の `new MapMaker().weakKeys().makeMap()`（同じオブジェクトかで比べ、弱いキーで持つ）。`WeakHashMap` は `Entity.equals`（entity id の比較）で比べるので、シングルプレイ・LAN のホストでは、クライアント側とサーバー側のプレイヤーが同じエントリを共有してしまう（溜めのように両側で同じ表を使うもの）。リスポーンで作り直されたプレイヤーも同じ id なので、古いエントリを引き継いでしまう。`resources/EntityMapsTest` が main のソースの `WeakHashMap` を見つける。
 - 後片付け: `HitGate.forgetAll`（ログアウト・リスポーン・ディメンション移動。プレイヤーごとの記憶を持つクラスはここに並ぶ）。
 - 種類の表: `HitKind`（初期の色・コンボの掛け数を使うか）、`SyncedSettings.enabled(kind)` / `minHitInterval(kind)`（フィールドの名前の規則 `<key>WeakSpotEnabled` / `<key>MinHitIntervalTicks` で表を作る）、`SyncedSettings.server()`（サーバーの自分の設定。`fromConfig()` はリフレクションで約 80 項目を集めるので、ヒットのたびに呼ばない）。
 - コンボ: `common/ComboFactor`（掛け数）、`ServerStats.countStreak`、本人のコンボの直し `server/ComboRelay.checkOwn`・`common/ComboSync`。
 - 照準のまわり・画面の上: `AimSpotKind` / `AimSpots`、`ScreenSpotKind` / `ScreenSpots`（置き場所の選び方は `placeRandom`）、`HudSpot.gauge`・`ChargeGauge`、`ScreenProjection.drawMarker` / `edgeArrow`、`common/TimedBoost`・`common/TimedBoostMath`。
 - そのほか: `UseTimeCut`、`server/SpeedModifier`、`common/QueryThrottle`、`server/QueryHandlers`（状態を問い合わせる種類を足すときは、表に足す。パケットは足さない）、`Reflect` / `Reflect.lazyField`（名前の試し方は [development.md](development.md) の「開発環境の細かいこと」）、`network/ServerThread.run`（もう名簿にいない＝切断の処理が済んだ人のパケットは捨てる。切断のあとに動くと、`HitGate.forgetAll` で片付けた記憶を作り直すため。3 つの版）。
-- **弱点の種類を足すときに直す所**（1.20.1・1.21.1 は、`mojmap/` にあるクラスなら 1 か所）: `HitKind`（末尾に）、`server/HitHandlers` とその種類の `*Hits`、照準のまわりなら `AimSpotKind` を継いだクラスと `AimSpots.KINDS`、画面の上なら `ScreenSpotKind` を継いだクラスと `ScreenSpots.KINDS`、統計（`MiningStats` の配列と保存 `save` / `load` は自動。送る並びに入るので通信が変わる → マイナー）、`SyncedSettings` のフィールドと `WIRE`・`WeakSpotConfig`（同じ名前。名前の規則に合わせると種類の表に自動で入る。上の「種類の表」）、プレイヤーごとの記憶を持つなら `HitGate.forgetAll`、`KindMask`・「弱点マーカー」タブ、lang（統計・設定の説明・節目）、`README.md` の種類の一覧・`README.en.md` の種類の名前・`doc/store/description.md` の種類の表・`doc/play.md`・`doc/config.md`・この文書、ガイドの本（`GuideBook.CONTENT`）。
+- **弱点の種類を足すときに直す所**（1.20.1・1.21.1 は、`mojmap/` にあるクラスなら 1 か所。同じファイルが `mojmap26/` にもあればそちらも）: `HitKind`（末尾に）、`server/HitHandlers` とその種類の `*Hits`、照準のまわりなら `AimSpotKind` を継いだクラスと `AimSpots.KINDS`、画面の上なら `ScreenSpotKind` を継いだクラスと `ScreenSpots.KINDS`、統計（`MiningStats` の配列と保存 `save` / `load` は自動。送る並びに入るので通信が変わる → マイナー）、`SyncedSettings` のフィールドと `WIRE`・`WeakSpotConfig`（同じ名前。名前の規則に合わせると種類の表に自動で入る。上の「種類の表」）、プレイヤーごとの記憶を持つなら `HitGate.forgetAll`、`KindMask`・「弱点マーカー」タブ、lang（統計・設定の説明・節目）、`README.md` の種類の一覧・`README.en.md` の種類の名前・`doc/store/description.md` の種類の表・`doc/play.md`・`doc/config.md`・この文書、ガイドの本（`GuideBook.CONTENT`）。
 
 ### 通信
 
@@ -146,9 +146,9 @@
 - サーバーは、クリックした座標と前の座標の今の状態を、その tick の終わりに本人にだけ `SPacketBlockChange` で送り直す（`ServerBoostTracker.queueResend`）。古いクライアントや、ほかの Mod で速さがずれたときも、同じ tick のうちに戻る。
 - 保留の破壊: バニラの `blockRemoving` は、進捗が 0.7 未満で掘り終わりが届くと破壊を保留にする（`receivedFinishDiggingPacket` / `delayedDestroyPos`）。**保留は 1 枠だけ**で、埋まっていると次の不足は捨てられて STOP の返事でブロックが戻る。保留中のブロックは「今の速さ × 経過 tick ≥ 1.0」で壊れる。違うブロックを掘り始めても、保留中のブロックには追加進捗を掛け続ける（`ServerBoostTracker.DELAYED`）。保留のあとに壊れたら、統計・耐久回復に数える。
 
-## 1.20.1 版・1.21.1 版
+## 1.20.1 版・1.21.1 版・26.3 版
 
-共通の考え方（上の各節）は同じで、Minecraft・ローダーの API で違う所だけを書く。1.20.1 版は 1.21.1 版を手本に移したもの。下の各項目は 1.21.1 版のことで、1.20.1 版も同じ（違う所だけを、最後の「1.20.1 版で違う所」に書く）。
+共通の考え方（上の各節）は同じで、Minecraft・ローダーの API で違う所だけを書く。1.20.1 版は 1.21.1 版を手本に移したもの。下の各項目は 1.21.1 版のことで、1.20.1 版も同じ（違う所だけを、「1.20.1 版で違う所」「26.3 版で違う所」に書く）。
 
 - 入口: `WeakSpotMod`（`@Mod`。設定・通信・登録・サーバーのイベント）。物理クライアントでは `client.ClientProxy` を名前で作る（専用サーバーでクライアントのクラスを読まないため。1.12.2 の `@SidedProxy` と同じ考え）。アイテムと保存データの登録は `Registration`。
 - 非公開のメンバーは `accesstransformer.cfg`（1.12.2 の `Reflect` に当たる）。読めないときの代わりの動き（1.12.2 の「読めなければ弱点を出さない」）は要らないので、`EnchantHits`・`PortalHits` の `isAvailable` はいつも true。
@@ -178,6 +178,27 @@
 - ネザーゲート: 待ちは `Entity.portalTime`（ネザーゲートの中でだけ増える）と `getPortalWaitTime()`。
 - 1.20.1 にない物（アルマジロ・ウィンドチャージ・メイス・クラフター）の処理はない。機械の「1 回の信号で複数回」はディスペンサー・ドロッパーだけ。
 - 採掘の判定（積算／「破壊速度 × (経過tick+1) ≥ 0.7」・保留 1 枠）と `LeftClickBlock` の `START`・`CLIENT_HOLD` は 1.21.1 と同じ。
+
+### 26.3 版で違う所
+
+- 置き場所: `mc26.3/` は `mc1.21.1/` を元にしたローダーのコード。`mojmap/` のうち 26.3 で中身が変わるファイルだけを、同じパスで `mojmap26/` に置き、`mc26.3/build.gradle` の `Sync`（`syncMojmap26`・`syncMojmap26Test`）が `mojmap/` の上に重ねて `build/generated/mojmap26/` に写す（`mojmap26/` を先に並べて `EXCLUDE`。逆にするとエラーなしで `mojmap/` の版が入る。main と test の出力は兄弟にする。`Sync` は自分のソースにないファイルを消すため）。`mojmap26/` の各ファイルの先頭の `// base: <SHA-256>` は元のファイルのハッシュで、`resources/Mojmap26BaseTest`（1.12.2 のテスト）が、元が変わった写しと、元のない写しを落とす。`mojmap26/` にはローダーの import を入れない（後で 26.3 の Fabric 版が読めるように。ただし `mojmap/` が名前で参照するローダー側のクラスは Fabric 版も用意する必要がある。[roadmap.md](roadmap.md)）。
+- `mojmap/` は版で名前や効き方の違う API（`RenderSystem`・`Util.getMillis`・カメラ）を直接呼ばず、`client/Draw` の `beginWorldShapes` / `endWorldShapes` / `depthTest` / `nowMillis` / `cameraPosition` / `cameraEntity` を通す（1.20.1・1.21.1 の `Draw` は前と同じ呼び出しを同じ順でする）。`Draw` で包めない型の違い（`GuiGraphics` → `GuiGraphicsExtractor`、NBT の読み出しなど）だけ `mojmap26/` に写す。
+- 描画（26.3 は描く前に状態を集め、後でまとめて描く形。その場で描けない）: `Draw` は呼ぶ側の形（`begin` → `vertex` → `end` / `endLoop`）のまま、頂点を自分の中にため、`ShapeQuads` で全部を四角に組み直す（扇・帯・三角形・線の輪。帯は外・内の順で受け取り、角を一周する順に並べる。線の輪は辺ごとに細い四角で、幅の向きはワールドでは `cross(辺, 中点)`、幅は投影行列から出した 1 ピクセル分 × 距離。カメラの方を向いた辺・長さ 0 の辺は飛ばす）。
+  - ワールド（深度テストあり）: `SubmitCustomGeometryEvent` の受け口で集め、`submitCustomGeometry(…, RenderTypes.debugQuads(), …)` で出す（経路 B）。`debugQuads` は OIT の pipeline も持つので、改良された透明度のオン・オフに関係なくバニラが切り替える。
+  - ワールド（`depthTest(false)` の間: 水の向こうの印・透ける動物の印・光る輪・`WorldBar`）: 別にため、`PrepareRenderBuffersEvent` で GPU に送り、`RenderLevelStageEvent.AfterWeather`（改良された透明度オフ）と `OitTranslucent`（オン。段ごと）で、渡された `RenderPass` に深度テストなしの pipeline（`DEBUG_FILLED_SNIPPET` の深度なし版と `OitPipelineSet.withoutDepthTest()`。`RegisterRenderPipelinesEvent` で登録）で描く（経路 A）。2 つの一覧は次に集め始める時（受け口の最初）に空にする（経路 A は同じフレームの後で読むため）。1 フレームの順は Extract → `SubmitCustomGeometryEvent` → `PrepareRenderBuffersEvent`（26.3 のソースと実機のログで確認。どれも 1 フレームに 1 回）。
+  - HUD・GUI: `beginShapes`〜`endShapes`（= `HudSpot.beginOverlay`〜`endOverlay`）の間の四角を、`endShapes` でその場で 1 つの GUI の要素（`GuiElementRenderState`、`RenderPipelines.GUI`）として、受け口で `Draw.setPose` に渡された `GuiGraphicsExtractor` に出す（重なりは呼ぶ順のまま）。GUI の pipeline は裏向きをカリングするので、四角の向きをバニラの `fill` にそろえる（カリングを切る代わり）。`setPose(null)` は出す先を消さない（`endOverlay` より前に呼ぶ所があるため）。文字は `Draw.text`（26.3 はアルファ 0 の文字を描かないので、1.21.1 までと同じくアルファ 0〜3 を不透明にそろえる）。
+- 毎フレームのヒット判定と `ScreenProjection.onFrame`: `ExtractLevelRenderStateEvent`（1 フレームに 1 回。`AimSpots`・`TargetPlay` は `LOWEST` で、行列を覚えた後に回す）。行列は Extract の時点のカメラの状態から作り、画面の揺れ（歩行・被ダメージ）・吐き気・ネザーポータルのゆがみも掛ける（HUD の弱点の位置と当たり判定を画面に合わせるため）。
+- 他プレイヤーの頭上のコンボ: `RenderPlayerEvent.Post` の `SubmitNodeCollector.submitText`。
+- 採掘のブーストの後の破壊: `BlockEvent.BreakEvent` → `BreakBlockEvent`。**クライアントでも出る**（`MultiPlayerGameMode` から）ので、受け口は最初に `ServerPlayer` に絞る。出る場所は今も `ServerPlayerGameMode.destroyBlock` の先頭（道具の耐久が減る前）。収穫の許可は `CommonHooks.fireBlockBreak`（返り値が `BreakBlockEvent` になっただけ）。
+- 非公開のメンバー: `accesstransformer.cfg` は Mojang の名前（動いているときも同じ）。`validateAccessTransformers = true` で名前の間違いをビルドで落とす。1.21.1 からの違いは、かまどの `litTimeRemaining`・`litTotalTime`・`cookingTimer`、村人の `npc.villager` への移動、`increaseMerchantCareer(ServerLevel)`、矢の `baseDamage`（読み出しのメソッドがない）。
+- 手が空いているか（`HeldItems`）: 26.3 は `Item.use` / `useOn` そのものが部品で動く（`CONSUMABLE`・付け替えられる `EQUIPPABLE`・`BLOCKS_ATTACKS`・`KINETIC_WEAPON`・`BLOCK_TRANSFORMER`。斧・シャベル・クワ・防具・盾・槍・飲み物）ので、クラスの上書きに加えてこの部品で見分ける。剣・斧の判定（近接）は `SwordItem`・`AxeItem` がないのでアイテムのタグ（`ItemTags.SWORDS`・`AXES`）。
+- 保存データ: 統計のアタッチメントは `serialize(MapCodec.assumeMapUnsafe(CompoundTag.CODEC))`（26.3 は `MapCodec` を取る。NeoForge は `neoforge:attachments` の `weakspot:player_data` をそのまま `MapCodec` に渡すので、1.21.1 と同じく中身のキーがその直下に並ぶ。`fieldOf` は 1 段深くなるので使わない。1.21.1 で保存したワールドでの確認はまだ）。NBT の読み出しは既定値付き（`getIntOr` など。統計の形の違いは `StatsNbt` に閉じる）。順位は `SavedDataType` で `data/weakspot/leaderboard.dat`（新しい方がないときだけ、1.21.1 までの `data/weakspot_leaderboard.dat` を読んで引き継ぐ）。
+- 設定: サーバーの項目は `ModConfig.Type.LOCAL`（26.3 に `COMMON` がない。ファイルは今までどおり `config/weakspot-server.toml`）。
+- 眠り: 昼夜は `WorldClock`（`doDaylightCycle` → `advance_time`、時刻を進めるのは `clockManager().setTotalTicks`。全員に送られるので自分では送らない）。
+- キー: カテゴリは `KeyMapping.Category` を `RegisterKeyMappingsEvent.registerCategory` で登録（見出しの翻訳キーは `key.category.weakspot.main`。3 つの版は `key.categories.weakspot`）。画面の入力は `KeyEvent`・`MouseButtonEvent`。
+- 的のアイテム: `Item.Properties` に id が要るので `registerItem` で作り、手に持ったときのモデルは `assets/weakspot/items/` の定義。レシピの材料は文字列だけの形（古い形は 26.3 のサーバーの起動で落ちる）。
+- `PlayerInteractEvent.EntityInteractSpecific` は 26.3 にない（バニラの `interactAt` もない）ので、受け口がない。
+- 26.3 にしかない物（新しいアイテム・生き物・ブロック）は対象にしない（1.15.0 の決定。[roadmap.md](roadmap.md)）。
 
 ## 設定
 

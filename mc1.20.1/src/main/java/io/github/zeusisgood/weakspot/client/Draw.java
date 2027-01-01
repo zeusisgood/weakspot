@@ -7,7 +7,11 @@ import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 /**
@@ -96,5 +100,41 @@ final class Draw {
         RenderSystem.enableDepthTest();
         RenderSystem.disableBlend();
         RenderSystem.setShaderColor(1, 1, 1, 1);
+    }
+
+    /** ワールドの半透明の図形（深度は書かない）。HUD の beginShapes とは合成の式と深度の書き込みが違う。 */
+    static void beginWorldShapes() {
+        RenderSystem.disableCull();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.depthMask(false);
+        RenderSystem.lineWidth(2.0F);
+    }
+
+    static void endWorldShapes() {
+        RenderSystem.lineWidth(1.0F);
+        RenderSystem.depthMask(true);
+        RenderSystem.disableBlend();
+        RenderSystem.enableCull();
+    }
+
+    static void depthTest(boolean on) {
+        if (on) {
+            RenderSystem.enableDepthTest();
+        } else {
+            RenderSystem.disableDepthTest();
+        }
+    }
+
+    static long nowMillis() {
+        return Util.getMillis();
+    }
+
+    static Vec3 cameraPosition() {
+        return Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+    }
+
+    static Entity cameraEntity() {
+        return Minecraft.getInstance().gameRenderer.getMainCamera().getEntity();
     }
 }

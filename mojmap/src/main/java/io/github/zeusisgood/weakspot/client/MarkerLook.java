@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.Util;
 import net.minecraft.util.Mth;
 
 /** 設定 myMarkerColors / myMarkerShapes。書いていない種類は、色は初期値（種類ごとの色）、形は円。 */
@@ -56,7 +55,7 @@ public final class MarkerLook {
 
     /** 銀から白へ、ゆっくり明るさが揺れる。 */
     static int silverRgb() {
-        double t = (Util.getMillis() % 900) / 900.0;
+        double t = (Draw.nowMillis() % 900) / 900.0;
         float k = (float) (0.35 * (0.5 + 0.5 * Math.sin(t * 2 * Math.PI)));
         float[] c = MarkerColor.towardWhite(SILVER_RGB, k);
         return (int) (c[0] * 255) << 16 | (int) (c[1] * 255) << 8 | (int) (c[2] * 255);
@@ -64,7 +63,7 @@ public final class MarkerLook {
 
     /** 2 秒で一周。 */
     static int rainbowRgb() {
-        float hue = (Util.getMillis() % 2000) / 2000F;
+        float hue = (Draw.nowMillis() % 2000) / 2000F;
         return Mth.hsvToRgb(hue, 0.6F, 1.0F) & 0xFFFFFF;
     }
 
