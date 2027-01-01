@@ -23,7 +23,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
 
 /**
  * 釣りの弱点（自分だけ。他のプレイヤーには見せない）。左クリックは止めず、通常どおり掘る・攻撃する。
@@ -156,27 +156,24 @@ final class FishingSpot {
     }
 
     @SubscribeEvent
-    public static void onRenderLevel(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER) {
-            return;
-        }
+    public static void onExtractLevel(ExtractLevelRenderStateEvent event) {
         Minecraft mc = Minecraft.getInstance();
         SCREEN.invalidate();
-        if (!shown(mc) || mc.options.hideGui || spotHook == null) {
+        if (!shown(mc) || mc.gui.hud.isHidden() || spotHook == null) {
             return;
         }
-        float pt = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float pt = event.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         hookX = Mth.lerp(pt, spotHook.xo, spotHook.getX());
         hookY = Mth.lerp(pt, spotHook.yo, spotHook.getY());
         hookZ = Mth.lerp(pt, spotHook.zo, spotHook.getZ());
-        // ClientWeakSpotHandler と同じ段で、どちらが先に呼ばれてもこのフレームの行列を使う
-        ScreenProjection.onFrame(event.getModelViewMatrix(), event.getProjectionMatrix(),
-                event.getCamera().getPosition());
+        // ClientWeakSpotHandler と同じイベントで、どちらが先に呼ばれてもこのフレームの行列を使う
+        ScreenProjection.onFrame(event.getRenderState().cameraRenderState.viewRotationMatrix,
+                event.getRenderState().cameraRenderState.projectionMatrix, event.getCamera().position());
         if (!SCREEN.capture(mc, pt)) {
             return;
         }
         double[] p = SCREEN.project(hookX + dx, hookY + LIFT, hookZ + dz);
-        if (p != null && mc.screen == null) {
+        if (p != null && mc.gui.screen() == null) {
             double scale = mc.getWindow().getGuiScale();
             double allowed = FishingMath.allowedAngle(radius() * scale, SCREEN.fovDegrees(),
                     SCREEN.viewportHeight());
@@ -208,7 +205,7 @@ final class FishingSpot {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
-        if (!shown(mc) || mc.options.hideGui) {
+        if (!shown(mc) || mc.gui.hud.isHidden()) {
             return;
         }
         double scale = mc.getWindow().getGuiScale();

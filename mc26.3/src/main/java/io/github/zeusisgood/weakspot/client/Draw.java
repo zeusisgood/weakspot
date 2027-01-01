@@ -9,6 +9,7 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 
 /**
  * 色だけの図形を描く部品（呼ぶ側の形は 1.20.1・1.21.1 の Draw と同じ: begin → vertex → end / endLoop）。
@@ -58,6 +59,13 @@ final class Draw {
     static void depthTest(boolean on) {
     }
 
+    /** ワールドの図形を集め始める（SubmitCustomGeometryEvent の受け口の最初）。 */
+    static void beginWorldFrame(SubmitCustomGeometryEvent event) {
+    }
+
+    static void endWorldFrame() {
+    }
+
     static long nowMillis() {
         return Util.getMillis();
     }
@@ -81,6 +89,14 @@ final class Draw {
 
     static void text(GuiGraphicsExtractor g, Font font, String text, int x, int y, int argb, boolean shadow) {
         g.text(font, text, x, y, textColor(argb), shadow);
+    }
+
+    /** 小数の位置（中央寄せ・拡大した文字のずれを防ぐ）。26.3 の text は整数だけなので、pose をずらして 0, 0 に描く。 */
+    static void text(GuiGraphicsExtractor g, Font font, String text, float x, float y, int argb, boolean shadow) {
+        g.pose().pushMatrix();
+        g.pose().translate(x, y);
+        g.text(font, text, 0, 0, textColor(argb), shadow);
+        g.pose().popMatrix();
     }
 
     static void text(GuiGraphicsExtractor g, Font font, Component text, int x, int y, int argb) {

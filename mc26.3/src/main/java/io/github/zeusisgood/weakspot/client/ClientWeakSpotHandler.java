@@ -30,7 +30,8 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 
 /**
  * 採掘と右クリックの弱点（作物・苗木、機械、動物、収穫）。弱点の位置は自分のクライアントだけが持ち、一度に 1 つだけ。
@@ -46,6 +47,12 @@ public final class ClientWeakSpotHandler {
     static WeakSpot spot;
     /** ヒットした瞬間を、フレームの途中の値まで含めてコンボの表示に渡すため。 */
     static float framePartialTicks;
+    /** onExtractLevel が onSubmitGeometry に渡す、そのフレームの値。 */
+    private static boolean frameReady;
+    private static double frameHealth;
+    private static double frameGrowth;
+    private static double frameAnimal;
+    private static boolean frameMachineBar;
 
     /** 死亡・ディメンション移動（どちらもプレイヤーが作り直される）を見分けるため。 */
     private static LocalPlayer lastPlayer;
@@ -109,19 +116,18 @@ public final class ClientWeakSpotHandler {
         }
     }
 
-    /** 1.12.2 の RenderWorldLastEvent に当たる、ワールドの描画の最後の段。 */
+    /** 当たり判定は毎フレーム 1 回出るここで（図形を出す SubmitCustomGeometryEvent より先に出る）。 */
     @SubscribeEvent
-    public static void onRenderLevel(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER) {
-            return;
-        }
+    public static void onExtractLevel(ExtractLevelRenderStateEvent event) {
+        frameReady = false;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) {
             return;
         }
-        float partialTicks = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        ScreenProjection.onFrame(event.getModelViewMatrix(), event.getProjectionMatrix(),
-                event.getCamera().getPosition());
+        float partialTicks = event.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        // 行列は画面の揺れ（歩行・被ダメージ）を掛ける前のもの
+        ScreenProjection.onFrame(event.getRenderState().cameraRenderState.viewRotationMatrix,
+                event.getRenderState().cameraRenderState.projectionMatrix, event.getCamera().position());
         framePartialTicks = partialTicks;
         double health = -1;
         double growth = -1;
@@ -143,8 +149,22 @@ public final class ClientWeakSpotHandler {
             // オフに切り替えた直後のフレームでも、自分の弱点を出さない
             stopOwnWeakSpots();
         }
-        WeakSpotRenderer.render(mc, spot, health, growth, animal, WeakSpotConfig.client.markers.weakSpotsEnabled && OwnSpotBars.machineBar(mc),
-                clientTick, partialTicks);
+        frameHealth = health;
+        frameGrowth = growth;
+        frameAnimal = animal;
+        frameMachineBar = WeakSpotConfig.client.markers.weakSpotsEnabled && OwnSpotBars.machineBar(mc);
+        frameReady = true;
+    }
+
+    @SubscribeEvent
+    public static void onSubmitGeometry(SubmitCustomGeometryEvent event) {
+        Draw.beginWorldFrame(event);
+        Minecraft mc = Minecraft.getInstance();
+        if (frameReady && mc.level != null && mc.player != null) {
+            WeakSpotRenderer.render(mc, spot, frameHealth, frameGrowth, frameAnimal, frameMachineBar, clientTick,
+                    framePartialTicks);
+        }
+        Draw.endWorldFrame();
     }
 
     /** 自分のマークの送信は、弱点が null になると「消えた」を送る。 */
@@ -184,7 +204,7 @@ public final class ClientWeakSpotHandler {
 
     /** バニラが右クリックを繰り返す条件と同じ。 */
     private static boolean isHoldingUse(Minecraft mc) {
-        return mc.screen == null && mc.options.keyUse.isDown() && !mc.player.isUsingItem();
+        return mc.gui.screen() == null && mc.options.keyUse.isDown() && !mc.player.isUsingItem();
     }
 
     private static void aimMining(Minecraft mc, BlockHitResult target) {
@@ -229,7 +249,7 @@ public final class ClientWeakSpotHandler {
         }
         spot.preview = true;
         spot.lastActiveTick = clientTick;
-        if (mc.screen == null && mc.options.keyAttack.isDown() && !MiningBoost.hasPreHit(pos)
+        if (mc.gui.screen() == null && mc.options.keyAttack.isDown() && !MiningBoost.hasPreHit(pos)
                 && spot.isHitBy(aim.point)
                 && OwnHits.canHit(HitKind.MINING, settings.minHitInterval(HitKind.MINING))) {
             onHit(mc);

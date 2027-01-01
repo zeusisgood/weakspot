@@ -26,11 +26,12 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
 
 /**
  * 的当てのクライアント側。ヒット数はサーバーの数を出す。自分ではやめられない（持ち替え・画面を開いても続く）。
@@ -173,14 +174,14 @@ public final class TargetPlay {
                 playNote(mc, 1.0F, 1.0F);
                 if (newTier > 0 && newTier < TargetRules.Tier.values().length && mc.player != null) {
                     TargetRules.Tier tier = TargetRules.Tier.values()[newTier];
-                    mc.player.displayClientMessage(Component.translatable("weakspot.target.tierReached",
+                    mc.player.sendSystemMessage(Component.translatable("weakspot.target.tierReached",
                             Component.translatable("weakspot.target.tier." + tierKey(tier)), tier.from)
-                            .withStyle(ChatFormatting.GOLD), false);
+                            .withStyle(ChatFormatting.GOLD));
                 }
                 break;
             case TargetMessage.CANCEL:
                 if (active && mc.gui != null) {
-                    mc.gui.setOverlayMessage(Component.translatable("weakspot.target.cancelled"), false);
+                    mc.gui.hud.setOverlayMessage(Component.translatable("weakspot.target.cancelled"), false);
                 }
                 clear();
                 break;
@@ -309,26 +310,23 @@ public final class TargetPlay {
     }
 
     /**
-     * 毎フレーム見る（ほかの照準の弱点と同じ）。行列は ClientWeakSpotHandler が AFTER_WEATHER で渡すので、
-     * それより後の段で見る。
+     * 毎フレーム見る（ほかの照準の弱点と同じ）。行列は ClientWeakSpotHandler が同じイベントで渡すので、
+     * それより後に回す。
      */
-    @SubscribeEvent
-    public static void onRenderLevel(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL) {
-            return;
-        }
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onExtractLevel(ExtractLevelRenderStateEvent event) {
         SCREEN.invalidate();
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (!active || player == null || spot == null || into() < 0 || into() >= TargetRules.ROUND_TICKS) {
             return;
         }
-        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float partial = event.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         Vec3 eye = player.getEyePosition(partial);
         eyeX = eye.x;
         eyeY = eye.y;
         eyeZ = eye.z;
-        if (!SCREEN.capture(mc, partial) || mc.screen != null) {
+        if (!SCREEN.capture(mc, partial) || mc.gui.screen() != null) {
             return;
         }
         long now = ClientWeakSpotHandler.clientTick;
@@ -383,7 +381,7 @@ public final class TargetPlay {
     @SubscribeEvent
     public static void onOverlay(RenderGuiEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.options.hideGui) {
+        if (mc.player == null || mc.gui.hud.isHidden()) {
             return;
         }
         GuiGraphicsExtractor g = event.getGuiGraphics();

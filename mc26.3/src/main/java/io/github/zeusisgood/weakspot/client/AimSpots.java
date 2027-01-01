@@ -14,7 +14,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
 
 /** 毎フレーム当たりを見る（tick 単位だと素早い照準の動きを取りこぼす）。 */
 @EventBusSubscriber(modid = WeakSpotMod.MODID, value = Dist.CLIENT)
@@ -87,14 +87,11 @@ final class AimSpots {
         }
     }
 
-    /** そのフレームの行列は ClientWeakSpotHandler.onRenderLevel が同じ段で覚えるので、そのあとに回す。 */
+    /** そのフレームの行列は ClientWeakSpotHandler.onExtractLevel が同じイベントで覚えるので、そのあとに回す。 */
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onRenderLevel(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER) {
-            return;
-        }
+    public static void onExtractLevel(ExtractLevelRenderStateEvent event) {
         Minecraft mc = Minecraft.getInstance();
-        float partialTicks = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float partialTicks = event.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         for (AimSpotKind k : KINDS) {
             if (!k.spot.aimed(mc, partialTicks) || !k.eligible(mc) || !k.canAim(mc)) {
                 continue;
@@ -118,11 +115,11 @@ final class AimSpots {
     @SubscribeEvent
     public static void onRenderGui(RenderGuiEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.options.hideGui) {
+        if (mc.player == null || mc.gui.hud.isHidden()) {
             return;
         }
         GuiGraphicsExtractor graphics = event.getGuiGraphics();
-        BreedHintHud.render(graphics, mc, mc.gui.leftHeight, mc.gui.rightHeight);
+        BreedHintHud.render(graphics, mc, mc.gui.hud.leftHeight, mc.gui.hud.rightHeight);
         float partialTicks = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         boolean gauges = PlayerRules.canUse(mc.player);
         for (AimSpotKind k : KINDS) {
