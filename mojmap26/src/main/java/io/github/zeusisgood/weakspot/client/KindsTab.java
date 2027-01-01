@@ -249,7 +249,7 @@ final class KindsTab extends StatsScreenTab {
             g.fill(center - 26, y + 5, center - 16, y + 15, 0xFF000000 | rgb);
             EditBox field = colorFields[kind.ordinal()];
             field.setX(center);
-            field.render(g, screen.mouseX(), screen.mouseY(), 0);
+            field.extractRenderState(g, screen.mouseX(), screen.mouseY(), 0);
             if (colorInvalid[kind.ordinal()]) {
                 int x0 = field.getX() - 1;
                 int y0 = field.getY() - 1;

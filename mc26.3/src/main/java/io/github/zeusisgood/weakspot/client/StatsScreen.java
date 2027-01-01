@@ -12,6 +12,8 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.inventory.BookViewScreen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
@@ -53,7 +55,7 @@ final class StatsScreen extends Screen {
     static void open(Minecraft mc) {
         StatsTab.forget();
         WeakSpotMod.network.sendToServer(new StatsRequestMessage(false));
-        mc.setScreen(new StatsScreen());
+        mc.gui.setScreen(new StatsScreen());
     }
 
     /** 設定画面から戻ったときにも呼ばれるので、そのたびに設定の値を読み直す。 */
@@ -71,13 +73,13 @@ final class StatsScreen extends Screen {
         };
         // 持っていなくても読めるように、その場で作った本を開く（サーバーには何も送らない）
         add(button("weakspot.stats.guide", center + 94, top + 14, 60,
-                b -> minecraft.setScreen(new BookViewScreen(BookViewScreen.BookAccess.fromItem(GuideBook.create())))));
+                b -> minecraft.gui.setScreen(new BookViewScreen(BookViewScreen.BookAccess.fromItem(GuideBook.create())))));
         for (StatsScreenTab t : tabs) {
             t.init();
         }
         add(button("weakspot.stats.openConfig", center - 50, bottom, 100,
-                b -> minecraft.setScreen(WeakSpotGuiFactory.create(this))));
-        add(button("gui.done", center + 54, bottom, 100, b -> minecraft.setScreen(null)));
+                b -> minecraft.gui.setScreen(WeakSpotGuiFactory.create(this))));
+        add(button("gui.done", center + 54, bottom, 100, b -> minecraft.gui.setScreen(null)));
         showTab(tab);
     }
 
@@ -104,18 +106,18 @@ final class StatsScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        return tabs[tab].keyPressed(keyCode, scanCode, modifiers) || super.keyPressed(keyCode, scanCode, modifiers);
+    public boolean keyPressed(KeyEvent event) {
+        return tabs[tab].keyPressed(event.key(), event.keycode(), event.modifiers()) || super.keyPressed(event);
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int mouseButton) {
-        boolean handled = super.mouseClicked(mouseX, mouseY, mouseButton);
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        boolean handled = super.mouseClicked(event, doubleClick);
         if (!handled && getFocused() instanceof EditBox) {
             // 1.12.2 の入力欄と同じく、ほかの所を押したら入力を終える
             setFocused(null);
         }
-        tabs[tab].mouseClicked((int) mouseX, (int) mouseY, mouseButton);
+        tabs[tab].mouseClicked((int) event.x(), (int) event.y(), event.button());
         return handled;
     }
 
@@ -150,7 +152,7 @@ final class StatsScreen extends Screen {
         Draw.centeredText(g, font, I18n.get("weakspot.stats.title"), width / 2, top, 0xFFFFFFFF);
         tabs[tab].draw(g);
         for (Renderable renderable : renderables) {
-            renderable.render(g, mouseX, mouseY, partialTick);
+            renderable.extractRenderState(g, mouseX, mouseY, partialTick);
         }
         if (tooltip != null) {
             g.setTooltipForNextFrame(font, font.split(Component.literal(tooltip), 200), mouseX, mouseY);

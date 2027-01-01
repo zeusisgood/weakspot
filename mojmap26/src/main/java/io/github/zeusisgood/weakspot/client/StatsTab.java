@@ -12,6 +12,7 @@ import java.util.function.Function;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 
 /** サーバーから届いた「今回」と「累計」を並べて表示するだけ。 */
@@ -124,7 +125,7 @@ final class StatsTab extends StatsScreenTab {
                     int totalRight, int y) {
         screen.drawString(g, I18n.get(labelKey), labelX, y, 0xFFFFFF);
         String tooltipKey = labelKey + ".tooltip";
-        if (I18n.exists(tooltipKey) && screen.mouseY() >= y && screen.mouseY() < y + ROW_HEIGHT
+        if (Language.getInstance().has(tooltipKey) && screen.mouseY() >= y && screen.mouseY() < y + ROW_HEIGHT
                 && screen.mouseX() >= labelX && screen.mouseX() <= totalRight) {
             screen.setTooltip(I18n.get(tooltipKey));
         }

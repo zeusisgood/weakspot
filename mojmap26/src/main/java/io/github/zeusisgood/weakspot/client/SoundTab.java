@@ -10,6 +10,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.function.DoubleConsumer;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
@@ -66,9 +68,9 @@ final class SoundTab extends StatsScreenTab {
 
         int y = top + 49;
         preset = add(button("", left, y, right - left - MY_PRESETS_WIDTH - 4,
-                b -> choosePreset(Screen.hasShiftDown() ? -1 : 1)));
+                b -> choosePreset(Minecraft.getInstance().hasShiftDown() ? -1 : 1)));
         myPresets = add(button(I18n.get("weakspot.sound.myPresets"), right - MY_PRESETS_WIDTH, y, MY_PRESETS_WIDTH,
-                b -> Minecraft.getInstance().setScreen(new MyPresetsScreen(screen))));
+                b -> Minecraft.getInstance().gui.setScreen(new MyPresetsScreen(screen))));
 
         y += 22;
         random = add(button(I18n.get("weakspot.sound.random"), right - RANDOM_WIDTH, y, RANDOM_WIDTH, b -> {
@@ -320,14 +322,14 @@ final class SoundTab extends StatsScreenTab {
         }
 
         @Override
-        public void onClick(double mouseX, double mouseY) {
+        public void onClick(MouseButtonEvent event, boolean doubleClick) {
             pressed = true;
-            super.onClick(mouseX, mouseY);
+            super.onClick(event, doubleClick);
         }
 
         @Override
-        public void onRelease(double mouseX, double mouseY) {
-            super.onRelease(mouseX, mouseY);
+        public void onRelease(MouseButtonEvent event) {
+            super.onRelease(event);
             if (pressed) {
                 pressed = false;
                 onRelease.accept(percent() / 100.0);
@@ -336,9 +338,9 @@ final class SoundTab extends StatsScreenTab {
 
         /** 矢印キーで動かしたときは、1 段ごとに保存する。 */
         @Override
-        public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        public boolean keyPressed(KeyEvent event) {
             double before = value;
-            boolean handled = super.keyPressed(keyCode, scanCode, modifiers);
+            boolean handled = super.keyPressed(event);
             if (value != before) {
                 onRelease.accept(percent() / 100.0);
             }

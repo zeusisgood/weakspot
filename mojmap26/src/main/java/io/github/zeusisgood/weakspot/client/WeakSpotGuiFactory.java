@@ -39,7 +39,7 @@ public final class WeakSpotGuiFactory {
 
     private static boolean remote() {
         Minecraft mc = Minecraft.getInstance();
-        return mc.level != null && !mc.isSingleplayer();
+        return mc.level != null && !mc.isLocalServer();
     }
 
     /** まとめの一覧。 */
@@ -96,7 +96,7 @@ public final class WeakSpotGuiFactory {
                 int x = width / 2 + (i % 2 == 0 ? -BUTTON_WIDTH - 4 : 4);
                 int y = top + ((i - from) / 2) * ROW_HEIGHT;
                 addRenderableWidget(Button.builder(Component.translatable(SettingGroups.langKey(group)),
-                        b -> minecraft.setScreen(new SettingsScreen(this, group))).bounds(x, y, BUTTON_WIDTH, 20)
+                        b -> minecraft.gui.setScreen(new SettingsScreen(this, group))).bounds(x, y, BUTTON_WIDTH, 20)
                         .tooltip(Tooltip.create(Component.translatable(SettingGroups.langKey(group) + ".tooltip")))
                         .build());
             }
@@ -122,7 +122,7 @@ public final class WeakSpotGuiFactory {
 
         @Override
         public void onClose() {
-            minecraft.setScreen(parent);
+            minecraft.gui.setScreen(parent);
         }
     }
 
@@ -291,7 +291,7 @@ public final class WeakSpotGuiFactory {
             if (server) {
                 WeakSpotConfig.saveServer();
             }
-            minecraft.setScreen(parent);
+            minecraft.gui.setScreen(parent);
         }
     }
 
