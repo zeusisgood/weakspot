@@ -1,8 +1,9 @@
 // base: ef626535f772fd582c0f0435cd8922b4c8cfb5ae6b2771a9ee8080afefc517be
 package io.github.zeusisgood.weakspot.server;
 
-import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.entity.npc.VillagerData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerData;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 
@@ -42,10 +43,12 @@ final class VillagerTrades {
                 offer.resetUses();
             }
         }
-        int level = villager.getVillagerData().getLevel();
+        int level = villager.getVillagerData().level();
         if (unlockNewTier && VillagerData.canLevelUp(level)) {
             villager.setVillagerXp(Math.max(villager.getVillagerXp(), VillagerData.getMinXpPerLevel(level + 1)));
-            villager.increaseMerchantCareer();
+            if (villager.level() instanceof ServerLevel serverLevel) {
+                villager.increaseMerchantCareer(serverLevel);
+            }
         }
     }
 }

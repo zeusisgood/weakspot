@@ -10,7 +10,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.phys.EntityHitResult;
 
 /** 村人の繁殖ヒント。サーバーはアクションバーに 1 行で送るが、アクションバーは折り返さずはみ出すので、体力バーの上に 1 理由 1 行で描く。 */
