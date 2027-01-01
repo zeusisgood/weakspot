@@ -25,7 +25,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
@@ -117,9 +117,10 @@ public final class ServerBoostTracker {
     /**
     * 他の Mod に取り消された破壊は数えない。このイベントはツールの耐久が減る前（destroyBlock の先頭）に来るので、
     * 耐久が残り 1 のツールでも、回復してから壊れる。
+    * クライアント（MultiPlayerGameMode）でも出るので、ServerPlayer に絞る。
     */
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onBreak(BlockEvent.BreakEvent event) {
+    public static void onBreak(BreakBlockEvent event) {
         Player player = event.getPlayer();
         if (!(player instanceof ServerPlayer serverPlayer) || event.isCanceled()) {
             return;

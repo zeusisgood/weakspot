@@ -1,13 +1,13 @@
 plugins {
     id 'java-library'
-    id 'net.neoforged.moddev' version '2.0.148'
+    id 'net.neoforged.moddev' version '2.0.152'
 }
 
 version = mod_version
 group = 'io.github.zeusisgood'
 base.archivesName = "weakspot-${minecraft_version}-neoforge"
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 // mojmap26/ は mojmap/ のうち 26.3 で中身が変わるファイルだけ。同じパスは mojmap26/ が勝つように、先に並べて EXCLUDE
 // （Gradle の exclude ではパスが同じファイルを分けられない）。main と test の出力は兄弟にする（Sync は自分のソースにないファイルを消す）
@@ -34,6 +34,8 @@ sourceSets {
 
 neoForge {
     version = neo_version
+    // AT の名前の間違いをビルドで落とす
+    validateAccessTransformers = true
 
     // 登録のテスト（HitHandlersTest など）が、Minecraft のクラスを参照する表を読み込めるように
     addModdingDependenciesTo sourceSets.test
@@ -59,7 +61,7 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
 }
 
-// 翻訳の正本は ../lang/*.json。1.21.1 はそのまま読む
+// 翻訳の正本は ../lang/*.json。26.3 はそのまま読む
 processResources {
     inputs.property 'version', version
     from('../lang') {
