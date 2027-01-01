@@ -8,7 +8,6 @@ import io.github.zeusisgood.weakspot.common.HitKind;
 import io.github.zeusisgood.weakspot.config.SyncedSettings;
 import io.github.zeusisgood.weakspot.config.WeakSpotConfig;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -139,7 +138,7 @@ final class FallSpot extends AimSpotKind {
 
     /** 0.35〜1。 */
     private static double flash() {
-        double t = (Util.getMillis() % FLASH_MS) / (double) FLASH_MS;
+        double t = (Draw.nowMillis() % FLASH_MS) / (double) FLASH_MS;
         return 0.35 + 0.65 * (0.5 + 0.5 * Math.cos(t * 2 * Math.PI));
     }
 

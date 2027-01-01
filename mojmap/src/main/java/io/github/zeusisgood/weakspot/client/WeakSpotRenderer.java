@@ -1,6 +1,5 @@
 package io.github.zeusisgood.weakspot.client;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import io.github.zeusisgood.weakspot.common.BlockHealthBar;
 import io.github.zeusisgood.weakspot.common.MarkerColor;
@@ -11,8 +10,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
-import net.minecraft.Util;
-import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
@@ -78,28 +75,24 @@ final class WeakSpotRenderer {
     /** health・growth・animal は 0〜1。負ならそのバーを描かない。 */
     static void render(Minecraft mc, WeakSpot spot, double health, double growth, double animal, boolean machineBar,
                        long tick, float partialTicks) {
-        Camera camera = mc.gameRenderer.getMainCamera();
         List<WeakSpot> others = WeakSpotConfig.client.markers.otherMarkerEnabled && WeakSpotConfig.client.markers.otherMarkerAlpha > 0
-                ? OtherMarkers.visible(camera.getEntity(), partialTicks)
+                ? OtherMarkers.visible(Draw.cameraEntity(), partialTicks)
                 : Collections.emptyList();
         if (spot == null && FLASHES.isEmpty() && others.isEmpty()) {
             return;
         }
         // ワールドの描画の行列は、カメラ（目）の位置からの相対座標
-        double cx = camera.getPosition().x;
-        double cy = camera.getPosition().y;
-        double cz = camera.getPosition().z;
+        Vec3 camera = Draw.cameraPosition();
+        double cx = camera.x;
+        double cy = camera.y;
+        double cz = camera.z;
 
-        RenderSystem.disableCull();
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.depthMask(false);
-        RenderSystem.lineWidth(2.0F);
+        Draw.beginWorldShapes();
 
         if (spot != null && spot.entity == null && health >= 0) {
             drawHealthBar(spot, health, cx, cy, cz);
         }
-        long nowMs = Util.getMillis();
+        long nowMs = Draw.nowMillis();
         if (!others.isEmpty()) {
             int rgb = MarkerColor.parse(WeakSpotConfig.client.markers.otherMarkerColor, DEFAULT_OTHER_COLOR);
             float[] disk = {(rgb >> 16 & 0xFF) / 255F, (rgb >> 8 & 0xFF) / 255F, (rgb & 0xFF) / 255F};
@@ -118,17 +111,17 @@ final class WeakSpotRenderer {
                 MarkerShape shape = MarkerLook.shape(spot.kind);
                 if (behindLiquid(mc, spot, partialTicks)) {
                     // 水の面も深度を書くので、そのままでは隠れる
-                    RenderSystem.disableDepthTest();
+                    Draw.depthTest(false);
                     drawMarker(spot, shape, look[0], look[1], look[2], alpha, nowMs, cx, cy, cz);
-                    RenderSystem.enableDepthTest();
+                    Draw.depthTest(true);
                 } else {
                     drawMarker(spot, shape, look[0], look[1], look[2], alpha, nowMs, cx, cy, cz);
                 }
                 if (seeThrough(spot)) {
-                    RenderSystem.disableDepthTest();
+                    Draw.depthTest(false);
                     drawMarker(spot, shape, look[0], look[1], look[2],
                             alpha * SEE_THROUGH_ALPHA, nowMs, cx, cy, cz);
-                    RenderSystem.enableDepthTest();
+                    Draw.depthTest(true);
                 }
             }
         }
@@ -141,17 +134,17 @@ final class WeakSpotRenderer {
             double radius = flash.spot.radius * (1 + progress * 1.2);
             boolean liquid = behindLiquid(mc, flash.spot, partialTicks);
             if (liquid) {
-                RenderSystem.disableDepthTest();
+                Draw.depthTest(false);
             }
             drawRing(flash.spot, flash.u, flash.v, radius, cx, cy, cz, 1.0F, 1.0F, 1.0F, 1 - progress);
             if (liquid) {
-                RenderSystem.enableDepthTest();
+                Draw.depthTest(true);
             }
             if (seeThrough(flash.spot)) {
-                RenderSystem.disableDepthTest();
+                Draw.depthTest(false);
                 drawRing(flash.spot, flash.u, flash.v, radius, cx, cy, cz, 1.0F, 1.0F, 1.0F,
                         (1 - progress) * SEE_THROUGH_ALPHA);
-                RenderSystem.enableDepthTest();
+                Draw.depthTest(true);
             }
         }
 
@@ -165,10 +158,7 @@ final class WeakSpotRenderer {
             MachineBars.draw(spot.pos, tick + partialTicks, cx, cy, cz);
         }
 
-        RenderSystem.lineWidth(1.0F);
-        RenderSystem.depthMask(true);
-        RenderSystem.disableBlend();
-        RenderSystem.enableCull();
+        Draw.endWorldShapes();
     }
 
     private static void drawMarker(WeakSpot spot, MarkerShape shape, float[] disk, float[] ring, float[] center,
