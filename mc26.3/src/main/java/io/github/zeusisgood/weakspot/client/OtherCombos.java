@@ -8,10 +8,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.resources.language.I18n;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.LightCoordsUtil;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -60,28 +61,28 @@ final class OtherCombos {
     }
 
     @SubscribeEvent
-    public static void onRenderPlayer(RenderPlayerEvent.Post event) {
+    public static void onRenderPlayer(RenderPlayerEvent.Post<?> event) {
         Minecraft mc = Minecraft.getInstance();
-        Player player = event.getEntity();
-        if (!WeakSpotConfig.client.combo.othersComboDisplay || mc.options.hideGui || player == mc.player
-                || player.isInvisible()) {
+        AvatarRenderState player = event.getRenderState();
+        if (!WeakSpotConfig.client.combo.othersComboDisplay || mc.gui.hud.isHidden() || mc.player == null
+                || player.id == mc.player.getId() || player.isInvisible) {
             return;
         }
         PoseStack pose = event.getPoseStack();
-        MultiBufferSource buffers = event.getMultiBufferSource();
-        double y = player.getBbHeight() + 0.5 + ABOVE_NAME;
-        int[] entry = COMBOS.get(player.getId());
+        SubmitNodeCollector buffers = event.getSubmitNodeCollector();
+        double y = player.boundingBoxHeight + 0.5 + ABOVE_NAME;
+        int[] entry = COMBOS.get(player.id);
         if (entry != null && ClientWeakSpotHandler.clientTick - entry[1] > STALE_TICKS) {
-            COMBOS.remove(player.getId());
+            COMBOS.remove(player.id);
             entry = null;
         }
         if (entry != null && entry[0] >= MIN_SHOWN) {
             draw(mc, pose, buffers, I18n.get("weakspot.combo.hit", entry[0]), ComboHud.colorOf(entry[0]), y);
             y += TARGET_ABOVE;
         }
-        int[] target = TARGETS.get(player.getId());
+        int[] target = TARGETS.get(player.id);
         if (target != null && ClientWeakSpotHandler.clientTick - target[1] > TARGET_STALE_TICKS) {
-            TARGETS.remove(player.getId());
+            TARGETS.remove(player.id);
             target = null;
         }
         if (target != null) {
@@ -90,15 +91,15 @@ final class OtherCombos {
     }
 
     /** pose はそのプレイヤーの足元が原点。y はそこからの高さ（ブロック）。明るさは周りによらず一定。 */
-    private static void draw(Minecraft mc, PoseStack pose, MultiBufferSource buffers, String text, int rgb, double y) {
+    private static void draw(Minecraft mc, PoseStack pose, SubmitNodeCollector buffers, String text, int rgb, double y) {
         Font font = mc.font;
-        String shown = ChatFormatting.BOLD + text;
+        Component shown = Component.literal(text).withStyle(ChatFormatting.BOLD);
         pose.pushPose();
         pose.translate(0, y, 0);
-        pose.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
+        pose.rotate(mc.gameRenderer.mainCamera().rotation());
         pose.scale(TEXT_SCALE, -TEXT_SCALE, TEXT_SCALE);
-        font.drawInBatch(shown, -font.width(shown) / 2F, 0, 0xFF000000 | rgb, true, pose.last().pose(), buffers,
-                Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
+        buffers.submitText(pose, -font.width(shown) / 2F, 0, shown.getVisualOrderText(), true,
+                Font.DisplayMode.NORMAL, LightCoordsUtil.FULL_BRIGHT, 0xFF000000 | rgb, 0, 0);
         pose.popPose();
     }
 }
