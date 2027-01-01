@@ -3,7 +3,7 @@ package io.github.zeusisgood.weakspot.client;
 import io.github.zeusisgood.weakspot.config.ClientConfig;
 import io.github.zeusisgood.weakspot.config.SoundPreset;
 import io.github.zeusisgood.weakspot.config.WeakSpotConfig;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;

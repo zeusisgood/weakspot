@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
-import net.neoforged.fml.VersionChecker;
+import net.neoforged.neoforge.common.VersionChecker;
 
 /** NeoForge の更新確認（neoforge.mods.toml の updateJSONURL）の結果を見て、起動ごとに 1 回出す。 */
 final class UpdateCheckNotice {

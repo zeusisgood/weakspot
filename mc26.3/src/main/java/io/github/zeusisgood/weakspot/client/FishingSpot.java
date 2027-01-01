@@ -13,7 +13,7 @@ import io.github.zeusisgood.weakspot.config.WeakSpotConfig;
 import io.github.zeusisgood.weakspot.network.HitMessage;
 import io.github.zeusisgood.weakspot.network.QueryMessage;
 import java.util.Random;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.projectile.FishingHook;

@@ -10,7 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.InBedChatScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 
 /** 寝ている画面（InBedChatScreen）にはマウスのカーソルが出ているので、その上にマーカーを出す。当てると、サーバーが時刻を進める（SleepHits）。 */
 final class SleepSpot extends ScreenSpotKind {

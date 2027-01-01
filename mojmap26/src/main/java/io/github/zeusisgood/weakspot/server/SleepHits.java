@@ -7,7 +7,7 @@ import io.github.zeusisgood.weakspot.config.WeakSpotConfig;
 import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 
 /** 時刻はワールドの全員で共通なので、ほかのプレイヤーの時間も進む。時計の値だけで、作物などは早く動かない。 */
 public final class SleepHits {
