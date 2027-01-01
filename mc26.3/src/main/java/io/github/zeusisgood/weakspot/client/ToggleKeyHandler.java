@@ -23,7 +23,7 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 public final class ToggleKeyHandler {
 
     private static final KeyMapping TOGGLE =
-            new KeyMapping("key.weakspot.toggle", InputConstants.KEY_HOME, "key.categories.weakspot");
+            new KeyMapping("key.weakspot.toggle", InputConstants.KEY_HOME, ClientProxy.KEYS);
 
     /** 今のワールド（サーバー）に入ってから。 */
     private static boolean reminded;
@@ -42,7 +42,7 @@ public final class ToggleKeyHandler {
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        if (!TOGGLE.consumeClick() || mc.screen != null || mc.player == null) {
+        if (!TOGGLE.consumeClick() || mc.gui.screen() != null || mc.player == null) {
             return;
         }
         WeakSpotConfig.client.markers.weakSpotsEnabled = !WeakSpotConfig.client.markers.weakSpotsEnabled;
@@ -51,7 +51,7 @@ public final class ToggleKeyHandler {
         if (!on) {
             ClientWeakSpotHandler.stopOwnWeakSpots();
         }
-        mc.gui.setOverlayMessage(Component.translatable(on ? "weakspot.toggle.on" : "weakspot.toggle.off"), false);
+        mc.gui.hud.setOverlayMessage(Component.translatable(on ? "weakspot.toggle.on" : "weakspot.toggle.off"), false);
         mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, on ? 1.2F : 0.8F));
     }
 
@@ -91,7 +91,7 @@ public final class ToggleKeyHandler {
         }
         reminded = true;
         if (!WeakSpotConfig.client.markers.weakSpotsEnabled) {
-            mc.gui.setOverlayMessage(Component.translatable("weakspot.toggle.offReminder", keyName()), false);
+            mc.gui.hud.setOverlayMessage(Component.translatable("weakspot.toggle.offReminder", keyName()), false);
         }
     }
 }

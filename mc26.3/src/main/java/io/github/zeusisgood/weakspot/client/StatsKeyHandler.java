@@ -14,7 +14,7 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 public final class StatsKeyHandler {
 
     private static final KeyMapping OPEN_STATS =
-            new KeyMapping("key.weakspot.stats", InputConstants.KEY_K, "key.categories.weakspot");
+            new KeyMapping("key.weakspot.stats", InputConstants.KEY_K, ClientProxy.KEYS);
 
     private StatsKeyHandler() {
     }
@@ -26,7 +26,7 @@ public final class StatsKeyHandler {
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        if (OPEN_STATS.consumeClick() && mc.screen == null && mc.player != null) {
+        if (OPEN_STATS.consumeClick() && mc.gui.screen() == null && mc.player != null) {
             StatsScreen.open(mc);
         }
     }

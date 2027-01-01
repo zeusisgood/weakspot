@@ -1,14 +1,17 @@
 package io.github.zeusisgood.weakspot.client;
 
 import io.github.zeusisgood.weakspot.CommonProxy;
+import io.github.zeusisgood.weakspot.WeakSpotMod;
 import io.github.zeusisgood.weakspot.common.HitKind;
 import io.github.zeusisgood.weakspot.common.MiningStats;
 import io.github.zeusisgood.weakspot.config.SyncedSettings;
 import io.github.zeusisgood.weakspot.network.MarkerMessage.MarkerData;
 import io.github.zeusisgood.weakspot.network.TargetMessage;
 import java.util.List;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
@@ -19,9 +22,13 @@ import net.neoforged.neoforge.common.NeoForge;
 /** パケットのハンドラーはメインのスレッドで呼ばれる。execute は同じスレッドならその場で動くので、1.12.2 と形を揃えているだけ。 */
 public class ClientProxy extends CommonProxy {
 
+    /** 操作設定の見出しは key.category.weakspot.main。 */
+    static final KeyMapping.Category KEYS = new KeyMapping.Category(Identifier.fromNamespaceAndPath(WeakSpotMod.MODID, "main"));
+
     @Override
     public void init(IEventBus modBus, ModContainer container) {
         modBus.addListener(RegisterKeyMappingsEvent.class, event -> {
+            event.registerCategory(KEYS);
             StatsKeyHandler.register(event);
             ToggleKeyHandler.register(event);
         });
