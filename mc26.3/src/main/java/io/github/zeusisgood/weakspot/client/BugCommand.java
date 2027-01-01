@@ -1,9 +1,11 @@
 package io.github.zeusisgood.weakspot.client;
 
+import com.mojang.blaze3d.Blaze3D;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import io.github.zeusisgood.weakspot.WeakSpotMod;
 import io.github.zeusisgood.weakspot.common.BugReport;
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -12,7 +14,6 @@ import java.util.List;
 import java.util.Set;
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
-import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.commands.CommandSourceStack;
@@ -68,7 +69,7 @@ final class BugCommand {
         // OPEN_URL の確認画面は URL を全文表示し、長いとボタンが画面の外に出るので、自分で開く
         send(mc, Component.translatable("weakspot.bug.step1",
                 UpdateNotes.link(Component.translatable("weakspot.bug.openIssue"),
-                        new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/weakspot bug open")))
+                        new ClickEvent.RunCommand("/weakspot bug open")))
                 .withStyle(ChatFormatting.WHITE));
         send(mc, Component.translatable("weakspot.bug.step2").withStyle(ChatFormatting.WHITE));
         send(mc, Component.translatable("weakspot.bug.step3", shortEnvironment(mc, mods.size()))
@@ -96,12 +97,12 @@ final class BugCommand {
             thread.start();
         } else {
             // バニラの確認画面が「はい」のあとに使うもの（開けなくてもログに書くだけで、知る方法がない）
-            Util.getPlatform().openUri(url);
+            Blaze3D.openUri(URI.create(url));
         }
         // ゲームの後ろで開いて気付かない場合に備え、成否に関係なく出す。短いので確認画面のボタンは押せる
         send(mc, Component.translatable("weakspot.bug.fallback",
                 UpdateNotes.link(Component.translatable("weakspot.bug.fallbackLink"),
-                        new ClickEvent(ClickEvent.Action.OPEN_URL, BugReport.PLAIN_FORM_URL)))
+                        new ClickEvent.OpenUrl(URI.create(BugReport.PLAIN_FORM_URL))))
                 .withStyle(ChatFormatting.GRAY));
     }
 
@@ -135,7 +136,7 @@ final class BugCommand {
     }
 
     private static String minecraftVersion() {
-        return SharedConstants.getCurrentVersion().getName();
+        return SharedConstants.getCurrentVersion().name();
     }
 
     private static String shortEnvironment(Minecraft mc, int modCount) {
@@ -149,7 +150,7 @@ final class BugCommand {
     }
 
     private static String playMode(Minecraft mc) {
-        return I18n.get(mc.isSingleplayer() ? "weakspot.bug.env.solo" : "weakspot.bug.env.multi");
+        return I18n.get(mc.isLocalServer() ? "weakspot.bug.env.solo" : "weakspot.bug.env.multi");
     }
 
     private static List<String> mods() {
@@ -164,6 +165,6 @@ final class BugCommand {
     }
 
     private static void send(Minecraft mc, MutableComponent text) {
-        mc.player.displayClientMessage(text, false);
+        mc.player.sendSystemMessage(text);
     }
 }

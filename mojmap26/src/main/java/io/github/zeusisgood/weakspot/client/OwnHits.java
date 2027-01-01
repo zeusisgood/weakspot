@@ -11,7 +11,6 @@ import java.util.Random;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 /** すべての種類の弱点が、当てたときに register を呼ぶ。 */
 final class OwnHits {
@@ -57,7 +56,7 @@ final class OwnHits {
     }
 
     private static final int GOLD_PARTICLES = 8;
-    private static final DustParticleOptions GOLD = new DustParticleOptions(new Vector3f(1.0F, 0.84F, 0.0F), 1.0F);
+    private static final DustParticleOptions GOLD = new DustParticleOptions(0xFFD600, 1.0F);
     private static final Random RANDOM = new Random();
 
     static void clearIntervals() {

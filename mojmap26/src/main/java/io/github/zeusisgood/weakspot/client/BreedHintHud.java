@@ -91,7 +91,7 @@ public final class BreedHintHud {
             lastAimTick = now;
         }
         // 長押しで別の村人に合わせたら、その村人の返事を待つ（前の村人の理由に見えないように）
-        if (targetId == -1 || !PlayerRules.canUse(mc.player) || mc.screen != null
+        if (targetId == -1 || !PlayerRules.canUse(mc.player) || mc.gui.screen() != null
                 || (holding && id != -1 && id != targetId)
                 || now - lastAimTick > LINGER_TICKS || lastAimTick - receivedTick > KEEP_TICKS) {
             lines = List.of();

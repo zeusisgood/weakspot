@@ -58,16 +58,16 @@ final class MilestoneEffects {
             chatKey = "weakspot.milestone.chat";
             chatArgs = new Object[] {milestone};
         }
-        mc.gui.setTimes(5, lucky || grand ? 80 : 50, 20);
-        mc.gui.setSubtitle(Component.translatable(grand ? "weakspot.milestone.totalSubtitle"
+        mc.gui.hud.setTimes(5, lucky || grand ? 80 : 50, 20);
+        mc.gui.hud.setSubtitle(Component.translatable(grand ? "weakspot.milestone.totalSubtitle"
                 : "weakspot.milestone.subtitle"));
         Component shown = lucky ? rainbow(title)
                 : grand ? Component.literal(title).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
                 : Component.literal(title).withStyle(ChatFormatting.GOLD);
-        mc.gui.setTitle(shown);
+        mc.gui.hud.setTitle(shown);
 
-        player.displayClientMessage(Component.translatable(chatKey, chatArgs)
-                .withStyle(lucky ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.GOLD), false);
+        player.sendSystemMessage(Component.translatable(chatKey, chatArgs)
+                .withStyle(lucky ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.GOLD));
 
         if (grand && !lucky) {
             comboFireworks(3, GOLD_RGB);
@@ -76,7 +76,7 @@ final class MilestoneEffects {
             for (int i = 0; i < bursts; i++) {
                 double dx = lucky ? (i - 2) * 1.2 : 0;
                 mc.level.createFireworks(player.getX() + dx, player.getY() + 2.5, player.getZ(), 0, 0, 0,
-                        List.of(fireworks(lucky, i)));
+                        List.of(fireworks(lucky, i)), true);
             }
         }
 
@@ -99,7 +99,7 @@ final class MilestoneEffects {
                     count > 1 ? FireworkExplosion.Shape.LARGE_BALL : FireworkExplosion.Shape.SMALL_BALL,
                     IntList.of(rgb, 0xFFFFFF), IntList.of(), count > 1, count > 1);
             mc.level.createFireworks(player.getX() + dx, player.getY() + 2.5, player.getZ(), 0, 0, 0,
-                    List.of(explosion));
+                    List.of(explosion), true);
         }
     }
 

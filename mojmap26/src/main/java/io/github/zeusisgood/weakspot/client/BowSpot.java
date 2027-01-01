@@ -52,7 +52,7 @@ final class BowSpot extends AimSpotKind {
 
     @Override
     boolean canAim(Minecraft mc) {
-        return !mc.options.hideGui;
+        return !mc.gui.hud.isHidden();
     }
 
     @Override

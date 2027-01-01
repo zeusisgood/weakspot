@@ -2,9 +2,11 @@ package io.github.zeusisgood.weakspot.client;
 
 import io.github.zeusisgood.weakspot.WeakSpotMod;
 import io.github.zeusisgood.weakspot.config.WeakSpotConfig;
+import java.net.URI;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -62,19 +64,19 @@ final class UpdateNotes {
 
     private static void show(Minecraft mc, String version) {
         String key = "weakspot.news." + version;
-        String summary = I18n.exists(key) ? I18n.get(key) : I18n.get("weakspot.news.default");
+        String summary = Language.getInstance().has(key) ? I18n.get(key) : I18n.get("weakspot.news.default");
         MutableComponent first = Component.translatable("weakspot.news.header", version, summary)
                 .withStyle(ChatFormatting.GOLD);
         first.append(" ");
         first.append(link(Component.translatable("weakspot.news.link"),
-                new ClickEvent(ClickEvent.Action.OPEN_URL, DOWNLOAD_URL)));
-        mc.player.displayClientMessage(first, false);
+                new ClickEvent.OpenUrl(URI.create(DOWNLOAD_URL))));
+        mc.player.sendSystemMessage(first);
 
         MutableComponent second = Component.translatable("weakspot.news.bugHint",
                 link(Component.literal("/weakspot bug"),
-                        new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/weakspot bug")))
+                        new ClickEvent.SuggestCommand("/weakspot bug")))
                 .withStyle(ChatFormatting.GRAY);
-        mc.player.displayClientMessage(second, false);
+        mc.player.sendSystemMessage(second);
     }
 
     static MutableComponent link(MutableComponent text, ClickEvent click) {

@@ -19,8 +19,8 @@ final class PortalSpot extends AimSpotKind {
 
     /** 紫のゆらぎが進んでいるか、1.0 で止まっているか。 */
     private static boolean inPortal(LocalPlayer player) {
-        return player.spinningEffectIntensity > 0
-                && player.spinningEffectIntensity >= player.oSpinningEffectIntensity;
+        return player.portalEffectIntensity > 0
+                && player.portalEffectIntensity >= player.oPortalEffectIntensity;
     }
 
     @Override
@@ -36,7 +36,7 @@ final class PortalSpot extends AimSpotKind {
     @Override
     void onHit(Minecraft mc, LocalPlayer player, SyncedSettings settings, int streak) {
         double ticks = settings.portalHitTicks * ComboFactor.factor(streak);
-        player.spinningEffectIntensity = Math.min(1.0F,
-                player.spinningEffectIntensity + (float) (ticks * NAUSEA_PER_TICK));
+        player.portalEffectIntensity = Math.min(1.0F,
+                player.portalEffectIntensity + (float) (ticks * NAUSEA_PER_TICK));
     }
 }

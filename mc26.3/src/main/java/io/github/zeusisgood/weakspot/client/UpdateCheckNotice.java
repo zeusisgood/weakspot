@@ -3,6 +3,7 @@ package io.github.zeusisgood.weakspot.client;
 import io.github.zeusisgood.weakspot.WeakSpotMod;
 import io.github.zeusisgood.weakspot.common.UpdateCheck;
 import io.github.zeusisgood.weakspot.config.WeakSpotConfig;
+import java.net.URI;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.ClickEvent;
@@ -40,7 +41,7 @@ final class UpdateCheckNotice {
             return;
         }
         VersionChecker.CheckResult result = VersionChecker.getResult(mod.getModInfo());
-        if (result.status() == VersionChecker.Status.PENDING) {
+        if (result == null) {
             // NeoForge が取りに行っている途中（versionCheck=false のときも、ずっとこのまま）
             if (waitTicks >= DELAY_TICKS + PENDING_TICKS) {
                 done = true;
@@ -62,16 +63,16 @@ final class UpdateCheckNotice {
                 .withStyle(ChatFormatting.GOLD);
         first.append(" ");
         first.append(UpdateNotes.link(Component.translatable("weakspot.updateCheck.link"),
-                new ClickEvent(ClickEvent.Action.OPEN_URL, UpdateNotes.DOWNLOAD_URL)));
+                new ClickEvent.OpenUrl(URI.create(UpdateNotes.DOWNLOAD_URL))));
         first.append(" ");
         first.append(Component.translatable("weakspot.updateCheck.skip").withStyle(style -> style
                 .withColor(ChatFormatting.GRAY).withUnderlined(true)
-                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/weakspot skipupdate " + target))));
-        mc.player.displayClientMessage(first, false);
+                .withClickEvent(new ClickEvent.RunCommand("/weakspot skipupdate " + target))));
+        mc.player.sendSystemMessage(first);
 
         if (UpdateCheck.differentMinor(current, target)) {
-            mc.player.displayClientMessage(
-                    Component.translatable("weakspot.updateCheck.minor").withStyle(ChatFormatting.GRAY), false);
+            mc.player.sendSystemMessage(
+                    Component.translatable("weakspot.updateCheck.minor").withStyle(ChatFormatting.GRAY));
         }
     }
 
@@ -82,7 +83,7 @@ final class UpdateCheckNotice {
         }
         WeakSpotConfig.client.updates.skippedUpdateVersion = target;
         WeakSpotConfig.save();
-        mc.player.displayClientMessage(
-                Component.translatable("weakspot.updateCheck.skipped", target).withStyle(ChatFormatting.GRAY), false);
+        mc.player.sendSystemMessage(
+                Component.translatable("weakspot.updateCheck.skipped", target).withStyle(ChatFormatting.GRAY));
     }
 }

@@ -168,7 +168,7 @@ final class HudSpot {
         eyeZ = eye.z;
         viewYaw = player.getViewYRot(partialTicks);
         viewPitch = player.getViewXRot(partialTicks);
-        if (!screen.capture(mc, partialTicks) || mc.screen != null) {
+        if (!screen.capture(mc, partialTicks) || mc.gui.screen() != null) {
             return false;
         }
         double[] p = projectAt(yaw, pitch);

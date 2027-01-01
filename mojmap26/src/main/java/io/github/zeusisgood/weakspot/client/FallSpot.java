@@ -38,7 +38,7 @@ final class FallSpot extends AimSpotKind {
     private static final int MESSAGE_TICKS = 30;
 
     private boolean hitThisFall;
-    private float lastAirFall;
+    private double lastAirFall;
     private boolean inAir;
     /** 翻訳キー。 */
     private String messageKey;
@@ -79,7 +79,7 @@ final class FallSpot extends AimSpotKind {
     void onHit(Minecraft mc, LocalPlayer player, SyncedSettings settings, int streak) {
         FallMath.Outlook before = FallDamage.landingOutlook(player);
         // サーバーと同じく、落ち始めに当てた分は負の「貯め」として着地まで残す
-        player.fallDistance = (float) Math.max(FallDamage.MIN_FALL,
+        player.fallDistance = Math.max(FallDamage.MIN_FALL,
                 player.fallDistance - settings.fallReduceBlocks * ComboFactor.factor(streak));
         FallMath.Outlook after = FallDamage.landingOutlook(player);
         hitThisFall = true;

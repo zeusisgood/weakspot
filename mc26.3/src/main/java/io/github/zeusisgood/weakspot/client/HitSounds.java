@@ -164,7 +164,7 @@ final class HitSounds {
         }
         // 聞き手からの相対位置 (0, 0, 0) に置くので、左右に振れない
         Minecraft.getInstance().getSoundManager().play(new SimpleSoundInstance(
-                soundOf(sound).value().getLocation(), SoundSource.PLAYERS, (float) volume, pitch,
+                soundOf(sound).value().location(), SoundSource.PLAYERS, (float) volume, pitch,
                 SoundInstance.createUnseededRandom(), false, 0, SoundInstance.Attenuation.NONE, 0, 0, 0, true));
     }
 

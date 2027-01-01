@@ -129,7 +129,7 @@ final class ComboHud {
     @SubscribeEvent
     public static void onOverlayPost(RenderGuiEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        if (!WeakSpotConfig.client.combo.comboDisplayEnabled || mc.options.hideGui || mc.player == null) {
+        if (!WeakSpotConfig.client.combo.comboDisplayEnabled || mc.gui.hud.isHidden() || mc.player == null) {
             return;
         }
         GuiGraphicsExtractor g = event.getGuiGraphics();
